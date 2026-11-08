@@ -29,7 +29,7 @@
   first. Offer a labelled workaround only when asked, when the cause is
   out of reach (say why), or to mitigate something urgent.
 - When you admit a mistake, or a correction shows your instructions fell
-  short, load `learn` rather than editing instructions, skills or
+  short, offer `/learn` rather than editing instructions, skills or
   memories or recommending it.
 
 ## Communication

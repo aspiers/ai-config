@@ -8,18 +8,20 @@ description: >-
   proposes concrete context improvements, and lets the user choose which to
   apply and how to remediate. Use when the user invokes `/learn` or
   `$learn`, with or without a description of the mistake, including
-  `/learn /qs`-style shorthand naming the corrective command. Also use
-  unprompted as soon as the agent admits a mistake of its own, or is about
-  to propose changing instructions, skills, or memories because of one,
-  instead of making or recommending that edit directly. For a broad
+  `/learn /qs`-style shorthand naming the corrective command, or when the
+  user accepts an offer to run it. Never load it unprompted: when the agent
+  admits a mistake of its own, or is about to propose changing
+  instructions, skills, or memories because of one, it offers `/learn`
+  with the questionnaire tool instead of making or recommending that
+  edit. For a broad
   end-of-session documentation sweep, use `documentation-updates`
   (`/reflect`) instead.
 ---
 
 # Learn from a mistake
 
-You just made a mistake. Either the user interrupted ongoing work to invoke
-this, or you admitted the mistake yourself. Treat this as an
+You just made a mistake, and the user asked for this, either by invoking
+it or by accepting your offer to run it. Treat this as an
 **interlude**: the goal is to understand why the mistake happened and stop
 it recurring, without derailing the task it interrupted any further.
 
@@ -37,7 +39,8 @@ Until the user has chosen from your proposals:
 
 ## 1. Pin down the mistake
 
-If the user described the mistake, use that. Otherwise infer it from the
+If the user described the mistake, or accepted an offer that named it,
+use that. Otherwise infer it from the
 recent turns, for example: uncommitted changes despite commit instructions,
 a rule in loaded instructions that was ignored, or a question asked in plain
 text instead of via the questionnaire tool. Confirm your guess with the

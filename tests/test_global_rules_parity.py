@@ -18,9 +18,9 @@ CODEX_BUILD = ROOT / "bin/codex-global-agents-md"
 # A conciseness budget, not a hard limit: every agent loads this file into
 # every session. Codex's 32 KiB project_doc_max_bytes doesn't constrain it,
 # since the 0.163.0 source counts project files only. Under its docs' stricter
-# "combined" reading, 8.1 KiB of rules plus the style (about 7.4 KiB) and this
+# "combined" reading, 8.2 KiB of rules plus the style (about 7.4 KiB) and this
 # repository's AGENTS.md (about 16.2 KiB) still just fit.
-MAX_RULES_BYTES = 8300
+MAX_RULES_BYTES = 8400
 
 
 class TestGlobalRulesParity(unittest.TestCase):

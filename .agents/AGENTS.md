@@ -94,7 +94,9 @@
 
 - Prefer the simplest design that works: small, single-purpose
   functions, modern syntax, type annotations where supported.
-- Don't duplicate code; reuse or extend what exists.
+- Don't duplicate code; reuse or extend what exists. Fix a bug once in
+  shared code, after grepping every instance and caller, not just the
+  one reported.
 - Comments explain why, not what.
 - Remove unneeded code only when it relates to the current change.
 - Respect `.editorconfig`; if a repository has none, ask whether to add one.

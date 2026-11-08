@@ -62,9 +62,11 @@
   `_Written by Claude, intent from @<their handle>._`, never "Drafted",
   even where older comments do, unless `submitting-upstream` says not to.
 - Answer every question the user asked, mid-turn ones and objections
-  included, before asking your own. A questionnaire ends the turn, so
-  write the answers out just before it. If told to act after answering,
-  end the turn with the answers and act once they reply.
+  included, before asking your own. A mid-turn message may arrive hours
+  late beside later answers: if they conflict, ask which stands. A
+  questionnaire ends the turn, so write the answers out just before it.
+  If told to act after answering, end the turn with the answers and act
+  once they reply.
 - End every final message with next steps: a choice goes in the
   questionnaire tool, otherwise one recommended action and why, or say
   nothing remains. Say whose each step is: yours, the user's, or another

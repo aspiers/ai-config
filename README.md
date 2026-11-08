@@ -256,7 +256,7 @@ this repository's own `AGENTS.md`, so project instructions win on conflict.
 > this a combined limit; the Codex 0.163.0 source (`codex-rs/core/src/agents_md.rs`)
 > applies it to project files only, leaving `~/.codex/AGENTS.md` uncounted.
 > Under the stricter reading, the global file (style plus rules, at most
-> about 15.5 KiB with the rules at their 8 KiB cap) and this repository's
+> about 15.5 KiB with the rules at their 8.1 KiB cap) and this repository's
 > `AGENTS.md` (about 16.2 KiB) still fit together, with little to spare.
 
 The installer strips the Claude-Code-specific YAML frontmatter for the other

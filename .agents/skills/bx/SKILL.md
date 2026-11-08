@@ -10,7 +10,12 @@ description: >-
 # Create a bead and complete exactly the requested work
 
 The user's request text is the sole authority for implementation scope. Do
-not broaden it when writing or updating the bead.
+not broaden it when writing or updating the bead, and do not narrow it
+either. When the request states a rule or names a fault ("every card
+should...", "elsewhere we use..."), the scope is every place that rule or
+fault applies. A screenshot or named example shows one instance; it does
+not set the limit. Search the code for every instance before writing the
+bead's task, and list them in it.
 
 An audit, investigation, review, plan, recommendation, or proposal is complete
 when its requested artifact or findings are delivered. Do NOT implement,
@@ -40,7 +45,8 @@ creating the bead issue.
    `bd update <id> --status=in_progress`
    Use "Investigating..." if the scope is unclear. Do not add deliverables
    absent from the request.
-5. Investigate as needed, then update the bead without broadening its scope:
+5. Investigate as needed, then update the bead without broadening or
+   narrowing its scope:
    `bd update <id> --title="<better title>" \
      --description="<final description>"`
 6. Complete exactly the work requested:

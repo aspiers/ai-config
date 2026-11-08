@@ -265,6 +265,14 @@ ready to test, such as when every commit a pull request needs has been
 made, or a rebase or review fix finishes one. Intermediate commits are not
 worth testing. Once it is ready, that agent, without asking:
 
+- first find out how the live instance picks up changes. Read the service
+  unit or script that serves the main checkout and any launcher it calls,
+  and note the runtime it uses and where its dependencies live, rather
+  than assuming your shell's. Note too whether it serves the checkout's
+  files directly, so changes show without a restart (development-mode
+  servers such as Rails, file-watching dev servers), and whether its build
+  deletes the old output before it can fail (`next build` empties
+  `.next`);
 - regenerate `working` from the full configured set in the main checkout
   (`git mixdown -c`). If a merge conflicts and the fix is plain, such as
   keeping both of two adjacent edits, resolve it yourself and re-run the
@@ -282,6 +290,26 @@ worth testing. Once it is ready, that agent, without asking:
 That instance is the user's live one, so a rebuild that is not ready must
 never take it down: chain these steps with `&&`, never `;`, and check each
 result before the next.
+
+Chaining protects only the restart. When the instance serves the
+checkout directly or its build clears its output, the mixdown and build
+change what it serves as they run, and a conflicted mixdown leaves it
+serving a half-merged tree. Then build the mix away from it:
+
+1. In a linked worktree, mix down into a scratch branch, naming the
+   configured branches explicitly:
+   `git mixdown -c -b <scratch> $(git mix working)`. Resolve conflicts
+   and build there.
+2. Make the live side ready: install any new runtime version or
+   dependencies where the launcher looks for them, and check the new
+   migrations against the live database, for example for tables it
+   already has.
+3. In the main checkout, move `working` to it with
+   `git reset --keep <scratch>`, then migrate and restart straight away.
+
+Right after the main checkout changes, request the live instance's
+endpoint and fix any error before anything else, the test suite included.
+Never report it as untouched without that check.
 
 Never update `working` from only the branch that changed. Stop and ask only
 if a mixdown conflict needs a design decision or the mixdown would touch

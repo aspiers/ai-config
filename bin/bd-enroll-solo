@@ -782,7 +782,7 @@ live_sync_remote() {
         s/^[[:space:]]*sync\.remote:[[:space:]]*//
         p
         q
-    }' "$ROOT/.beads/config.yaml" 2>/dev/null || true
+    }' "$(beads_workspace)/config.yaml" 2>/dev/null || true
 }
 
 # Print one problem per line for any remote beads-solo must not have. Shared
@@ -870,7 +870,7 @@ disable_sync_remote() {
         echo "+ # comment out sync.remote in .beads/config.yaml"
         return 0
     fi
-    sed -i -E 's/^([[:space:]]*)(sync\.remote:)/\1# \2/' "$ROOT/.beads/config.yaml"
+    sed -i -E 's/^([[:space:]]*)(sync\.remote:)/\1# \2/' "$(beads_workspace)/config.yaml"
 }
 
 # 'bd init' creates a root .gitignore holding its canonical ignore rules. In
@@ -969,14 +969,20 @@ prime_template() {
     return 1
 }
 
-# The workspace bd actually uses. In a linked worktree 'bd init' can resolve
-# to another checkout's .beads/, which is where bd prime then looks.
+# The workspace bd actually uses. In a linked worktree it is usually the
+# main checkout's .beads/: a local-profile .beads/ is untracked, so linked
+# worktrees have none, and 'bd init' can resolve to another checkout's too.
 beads_workspace() {
-    local path
+    local path main
     path=$(bd where --json 2>/dev/null |
                python3 -c 'import json,sys; print(json.load(sys.stdin).get("path",""))' \
                2>/dev/null) || path=""
-    printf '%s\n' "${path:-$ROOT/.beads}"
+    if [[ -z "$path" ]]; then
+        path=$ROOT/.beads
+        main=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+        [[ -d "$path" || -z "$main" ]] || path=$main/.beads
+    fi
+    printf '%s\n' "$path"
 }
 
 # Print a problem with PRIME.md, or nothing when it matches the template.
@@ -1114,7 +1120,9 @@ run_check() {
         return 1
     fi
 
-    [[ -d "$ROOT/.beads" ]] || errors+=("no .beads workspace directory")
+    local workspace
+    workspace=$(beads_workspace)
+    [[ -d "$workspace" ]] || errors+=("no .beads workspace directory at $workspace")
 
     # First, and independent of the database: a remote derived from git
     # origin is what makes bd gate schema migrations, and so what makes the
@@ -1178,7 +1186,7 @@ run_check() {
         errors+=("no valid Beads skill found in project or global skill locations")
     fi
 
-    if [[ -d "$ROOT/.beads" ]]; then
+    if [[ -d "$workspace" ]]; then
         problem=$(prime_problem)
         [[ -z "$problem" ]] || warnings+=("$problem")
     fi

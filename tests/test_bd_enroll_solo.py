@@ -106,6 +106,19 @@ class BdEnrollSoloTestCase(unittest.TestCase):
             ["git", *args], capture_output=True, text=True, check=True
         ).stdout
 
+    def enter_linked_worktree(self):
+        """Add a linked worktree of the fixture repository and cd into it."""
+        worktree = Path(tempfile.mkdtemp(prefix="bd-enroll-worktree-test-"))
+        shutil.rmtree(worktree)
+        self.run_git("worktree", "add", "-b", "linked-test", str(worktree))
+        self.addCleanup(
+            subprocess.run,
+            ["git", "-C", self.test_dir, "worktree", "remove", "--force", str(worktree)],
+            capture_output=True,
+        )
+        os.chdir(worktree)
+        return worktree
+
     def git_status(self):
         """Full porcelain status, including every untracked file."""
         return self.run_git("status", "--porcelain", "--untracked-files=all")
@@ -509,6 +522,42 @@ class TestRemoteRepair(FakeBdEnrollmentTestCase):
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("cannot be combined", result.stderr)
+
+    def test_check_reports_main_checkout_sync_remote_from_linked_worktree(self):
+        """config.yaml lives in the main checkout's .beads/, not the worktree's."""
+        (self.state / "remote").unlink()
+        self.enter_linked_worktree()
+
+        result = self.enroll("--check", check=False)
+
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("sync.remote is still set", result.stderr)
+
+
+class TestCheckFromLinkedWorktree(FakeBdEnrollmentTestCase):
+    """A local-profile .beads/ is untracked, so linked worktrees have none.
+
+    bd resolves the main checkout's workspace from there, and so must --check:
+    the beads-solo skill tells agents to stop when it fails.
+    """
+
+    def test_local_check_passes_from_linked_worktree(self):
+        self.enter_linked_worktree()
+        self.assertFalse(Path(".beads").exists())
+
+        result = self.enroll("--check", check=False)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("profile: local", result.stdout)
+
+    def test_check_still_fails_when_no_checkout_has_a_workspace(self):
+        shutil.rmtree(Path(self.test_dir, ".beads"))
+        self.enter_linked_worktree()
+
+        result = self.enroll("--check", check=False)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no .beads workspace directory", result.stderr)
 
 
 class TestPrimeTemplate(FakeBdEnrollmentTestCase):
@@ -953,6 +1002,18 @@ class TestCheckMode(BdEnrollSoloTestCase):
         self.assertNotIn("enrollment is malformed", result.stderr)
         self.assertNotIn("export.git-add is not false", result.stderr)
         self.assertNotIn("policy memory", result.stderr)
+
+    @unittest.skipUnless(bd_available(), "bd not installed")
+    def test_local_check_passes_in_linked_worktree_of_enrolled_checkout(self):
+        self.enroll_or_skip()
+        self.enter_linked_worktree()
+
+        result = self.check()
+
+        self.assertEqual(
+            result.returncode, 0, f"check failed:\n{result.stdout}\n{result.stderr}"
+        )
+        self.assertIn("profile: local", result.stdout)
 
     @unittest.skipUnless(bd_available(), "bd not installed")
     def test_check_is_read_only_on_an_enrolled_repository(self):

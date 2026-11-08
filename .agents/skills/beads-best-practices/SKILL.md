@@ -13,10 +13,15 @@ description: >-
 Apply these practices to every Beads interaction, regardless of repository,
 storage mode, team policy, or higher-level workflow.
 
-When the repository opts into the solo-maintainer policy, also load and follow
-[`beads-solo`](../beads-solo/SKILL.md). That skill controls authorization,
-setup, storage, and governance; this skill controls reusable issue-writing and
-update practices. Neither supersedes the other.
+Also load [`beads-solo`](../beads-solo/SKILL.md) and run its enrollment check
+before the first `bd` command, whether or not the repository looks enrolled.
+That skill controls authorization, setup, storage, and governance; this skill
+controls reusable issue-writing and update practices. Neither supersedes the
+other.
+
+When the user wants work tracked in a repository with no Beads workspace,
+offer beads-solo enrollment first, as the recommended option, ahead of
+`bd init`, a database elsewhere, or any other route. `beads-solo` says how.
 
 ## Claim Before Starting Work
 

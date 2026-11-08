@@ -8,7 +8,8 @@ description: >-
   user asks to enroll, repair, or operate a solo-maintainer Beads workspace,
   and when working with Beads in a repository that may carry a beads-solo
   enrollment, including when bd refuses a schema migration or mentions a
-  remote.
+  remote. Also use before setting up Beads in a repository that has no
+  workspace yet, such as before any bd init.
 ---
 
 # Beads Solo
@@ -34,6 +35,11 @@ bd-enroll-solo --check
 - **Exit 1** — not enrolled, or the enrollment is malformed. The reason is on
   stderr. Stop and report it. Create an enrollment only when the user
   explicitly requests it; see [Setup and Repair](references/setup.md).
+  When the repository has no `.beads` workspace and the user wants work
+  tracked, make enrollment the first, recommended option in your question,
+  ahead of `bd init` or tracking elsewhere. Show the `bd-enroll-solo
+  --dry-run` preview for the profile the setup reference picks, `--local`
+  for a repository the user does not own.
 - **Exit 2** — indeterminate. `bd` could not open the Dolt database, so the
   bd-backed settings were not checked and nothing is known to be malformed.
   This is what a sandboxed process without access to the Dolt server sees.

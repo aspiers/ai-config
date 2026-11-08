@@ -106,8 +106,8 @@
 - A request to fix or change code starts the work, diagnosis included.
   Before reading code for it, load `git-branch-management` (and
   `orca-cli-local` inside Orca) and set up the branch and worktree it
-  calls for. Once delegated work merges, clean up its worktree, branch
-  and agent terminal as those skills describe.
+  calls for. Clean up any worktree, branch or agent terminal as they
+  describe, e.g. once delegated work merges.
 - Commit each tested, self-contained change as soon as it passes, unless
   the user or repository says otherwise, whatever the harness default.
   Stage only your own changes (`git-staging`); commit with `git-commit`.

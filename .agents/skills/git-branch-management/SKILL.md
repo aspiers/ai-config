@@ -3,18 +3,19 @@ name: git-branch-management
 description: >-
   Structures git branches and worktrees: keeps unrelated changes on separate
   branches, isolates each in its own worktree created so the repository's
-  setup runs, records dependencies with git-machete, and recombines them into
-  a temporary mixdown branch for local testing. Use when starting any fix or
-  change, diagnosis included, in a codebase that works on more than one
-  branch or in a fork, clone or third-party checkout, before reading code for
-  it; before creating any branch or worktree; when choosing what a new
-  branch should be based on; when a branch is growing a second unrelated
-  concern; when deciding whether to stack branches or keep them independent;
-  when preparing a change for a pull request or patch submission; when handed
-  an existing worktree or branch to implement and commit in a fork; or when a
-  local build needs several in-progress branches combined. Not needed where
-  the repository clearly commits everything to the trunk, or holds notes or
-  personal data rather than code.
+  setup runs, records dependencies with git-machete, and recombines them
+  into a temporary mixdown branch for local testing. Use when starting any
+  fix or change, diagnosis included, in a codebase that works on more than
+  one branch or in a fork, clone or third-party checkout, before reading
+  code for it; before creating, removing or cleaning up any branch or
+  worktree; when choosing what a new branch should be based on; when a
+  branch is growing a second unrelated concern; when deciding whether to
+  stack branches or keep them independent; when preparing a change for a
+  pull request or patch submission; when handed an existing worktree or
+  branch to implement and commit in a fork; or when a local build needs
+  several in-progress branches combined. Not needed where the repository
+  clearly commits everything to the trunk, or holds notes or personal data
+  rather than code.
 ---
 
 # Git Branch Management

@@ -287,6 +287,44 @@ set_repository_context() {
     # Baseline for the --local invisibility check. Captured before any
     # mutation so verify_enrollment can prove nothing became visible.
     STATUS_BEFORE=$(git status --porcelain --untracked-files=all 2>/dev/null || true)
+
+    drop_aliased_skill_links
+}
+
+# Print the BEADS_SKILL_LINKS entry that $1 reaches through a symlinked
+# parent directory, such as .claude/skills -> ../.agents/skills.
+skill_link_alias_of() {
+    local link=$1 parent resolved other
+    parent=$ROOT/${link%/*}
+    [[ -L "$parent" ]] || return 1
+    resolved=$(cd "$parent" 2>/dev/null && pwd -P) || return 1
+
+    for other in "${BEADS_SKILL_LINKS[@]}"; do
+        # An entry under a symlink of its own cannot stand in for another.
+        [[ "$other" != "$link" && ! -L "$ROOT/${other%/*}" &&
+               "${other##*/}" == "${link##*/}" ]] || continue
+        if [[ "$(cd "$ROOT/${other%/*}" 2>/dev/null && pwd -P)" == "$resolved" ]]; then
+            echo "$other"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# Git never tracks a path beyond a symlink, and an alias is the same file as
+# the entry it resolves to, which gets the link and the exclusion. Checking
+# the alias as well would fail, since Git refuses the pathspec.
+drop_aliased_skill_links() {
+    local link other kept=()
+    for link in "${BEADS_SKILL_LINKS[@]}"; do
+        if other=$(skill_link_alias_of "$link"); then
+            [[ "$CHECK_MODE" == true ]] ||
+                info "Skipping $link: ${link%/*} is a symlink to ${other%/*}"
+            continue
+        fi
+        kept+=("$link")
+    done
+    BEADS_SKILL_LINKS=("${kept[@]}")
 }
 
 check_prerequisites() {
@@ -573,8 +611,12 @@ ensure_effective_skill_excludes() {
 
     # Repository .gitignore rules outrank .git/info/exclude. Detect a negation
     # before changing anything so dry runs are faithful and failures leave no
-    # repeated ineffective rules behind.
+    # repeated ineffective rules behind. Exit status 128 means Git refuses the
+    # path, e.g. beyond a symlink, so no exclude rule can ever match it.
     for link in "$@"; do
+        git check-ignore -q --no-index -- "$link" 2>/dev/null || [[ $? -eq 1 ]] ||
+            fail "Git cannot address $link, so .git/info/exclude cannot exclude it.
+       Check whether a parent directory is a symlink."
         has_higher_precedence_ignore_negation "$link" &&
             fail "$link cannot be excluded through .git/info/exclude.
        Check for a higher-precedence negation in a repository .gitignore."

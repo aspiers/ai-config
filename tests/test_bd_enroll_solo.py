@@ -728,6 +728,67 @@ class TestLocalEnrollmentGuardrails(BdEnrollSoloTestCase):
             self.assertNotEqual(opt_in.returncode, 0)
             self.assertFalse(Path(".beads").exists())
 
+    def commit_symlinked_claude_skills(self, target):
+        """Commit .claude/skills as a symlink to target, as neru does."""
+        Path(".agents/skills").mkdir(parents=True)
+        Path(".agents/skills/.keep").touch()
+        Path("other").mkdir()
+        Path("other/.keep").touch()
+        Path(".claude").mkdir()
+        Path(".claude/skills").symlink_to(target)
+        self.run_git("add", ".agents", ".claude", "other")
+        self.run_git("commit", "-m", "symlink .claude/skills")
+
+    def test_dry_run_skips_skill_link_aliased_through_symlink(self):
+        self.commit_symlinked_claude_skills("../.agents/skills")
+
+        result = self.enroll("--local", "--dry-run", "--prefix", "testrepo")
+
+        self.assertIn(
+            "Skipping .claude/skills/beads: .claude/skills is a symlink to "
+            ".agents/skills",
+            result.stdout,
+        )
+        self.assertIn(
+            "append to .git/info/exclude: .agents/skills/beads\n", result.stdout
+        )
+        self.assertNotIn("Linking .claude/skills/beads", result.stdout)
+
+    @unittest.skipUnless(bd_available(), "bd not installed")
+    def test_enrolls_when_claude_skills_symlinks_to_agents_skills(self):
+        self.commit_symlinked_claude_skills("../.agents/skills")
+        before = self.git_status()
+
+        self.enroll_or_skip()
+
+        self.assertEqual(before, self.git_status())
+        self.assertEqual(
+            Path(".agents/skills/beads").resolve(), self.skill_source.resolve()
+        )
+        self.assertNotIn(
+            ".claude/skills/beads", Path(".git/info/exclude").read_text()
+        )
+        result = self.enroll("--check")
+        self.assertIn("profile: local", result.stdout)
+
+    def test_refuses_skill_link_git_cannot_address_before_enrollment(self):
+        self.commit_symlinked_claude_skills("../other")
+        exclude = Path(".git/info/exclude")
+        exclude_before = exclude.read_text()
+
+        for confirmation in ("--dry-run", "--yes"):
+            result = self.enroll(
+                "--local", confirmation, "--prefix", "testrepo", check=False
+            )
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(
+                "Git cannot address .claude/skills/beads", result.stderr
+            )
+            self.assertEqual(exclude.read_text(), exclude_before)
+            self.assertFalse(Path("other/beads").exists())
+            self.assertFalse(Path(".beads").exists())
+
     def test_auto_detects_skill_in_packaged_share_directory(self):
         prefix = Path(tempfile.mkdtemp(prefix="beads-install-test-"))
         self.addCleanup(shutil.rmtree, prefix, ignore_errors=True)

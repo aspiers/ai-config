@@ -35,6 +35,10 @@ the failure to avoid.
   otherwise. Grant only authority the user gave for this work: never
   write push, post or merge permission into a brief for work they did not
   ask for.
+- Quote the user, never paraphrase them, in anything you send another
+  agent, status reports and questions included. Give their exact words
+  and when they said them relative to their other answers, and add your
+  reading only as yours.
 - When a brief you receive conflicts with the project's rules or
   memories, such as on whom to report to, ask the user which wins before
   acting on it. On 2026-11-07 an agent read a project memory naming the

@@ -311,6 +311,10 @@ Right after the main checkout changes, request the live instance's
 endpoint and fix any error before anything else, the test suite included.
 Never report it as untouched without that check.
 
+If bringing it back means changing its data or the system's packages,
+such as renaming a table a migration collides with, ask the user first,
+even mid-outage, naming the change and how to undo it.
+
 Never update `working` from only the branch that changed. Stop and ask only
 if a mixdown conflict needs a design decision or the mixdown would touch
 uncommitted changes in the main checkout. If the main checkout is on

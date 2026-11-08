@@ -23,9 +23,11 @@ then write the summary. Do not remix, build, restart services, push, post,
 or start or message agents, even where another skill lets you do that
 without asking: those grants cover work the user has set going, and a
 status request sets nothing going. Put anything you find to do under
-**NEXT**, or under **NEEDED FROM YOU** when it waits on the user. Stale
-state turned up while checking, such as a missed remix request or an
-unanswered review, is a finding to report.
+**NEXT**, or under **NEEDED FROM YOU** when it waits on the user, naming
+the bead that tracks each item. Mark an item with no bead "untracked":
+that is a finding, and offering to track it belongs under **NEEDED FROM
+YOU**. Stale state turned up while checking, such as a missed remix
+request or an unanswered review, is a finding to report.
 
 ## Length and shape
 

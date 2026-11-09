@@ -10,6 +10,9 @@ first-screen PNG, a full-page PNG and an HTML page showing the full-length
 shot at real size. For every phase and page it saves the actual page as an
 MHTML snapshot that opens without the server. index.html shows first-screen
 thumbnails: each opens the actual page, with a link to its full-length shot.
+Where an after shot is identical to its before shot, index.html shows the
+before shot only and says so in the after slot, listing those layouts after
+the changed ones, and fully unchanged pages after the rest.
 
 Run it with a Python that has Playwright and its Chromium, such as the
 project's own environment, or `uv run ui-gallery.py ...` and then
@@ -17,6 +20,7 @@ project's own environment, or `uv run ui-gallery.py ...` and then
 """
 
 import argparse
+import filecmp
 import html
 import shutil
 import sys
@@ -136,7 +140,7 @@ background:#fff}.phone .thumb img{max-width:min(100%,390px)}
 a:hover img,a:focus-visible img{outline:3px solid var(--accent);outline-offset:2px}
 figure .thumb+a{display:inline-block;margin-top:8px;font-size:.9rem}
 .shot{overflow-x:auto}.shot img{display:block;max-width:none;border-radius:10px}
-.failed{color:var(--danger);margin:0}
+.failed{color:var(--danger);margin:0}.same{color:var(--muted);margin:0}
 </style>"""
 
 # Applies the saved theme before the page paints, so it never flashes the other theme.
@@ -224,6 +228,21 @@ def real_links(actual: str, live: str, which: str = "") -> str:
     )
 
 
+def same_shots(out: Path, page_id: str, width: int, scheme: str) -> bool:
+    """True when the after shots match the before shots byte for byte.
+
+    shortcut: compares PNG bytes, not pixels; Chromium encodes identical pixels identically, and a
+    false "differ" only shows both shots, as before.
+    """
+    stems = [out / f"{phase}-{page_id}-{width}-{scheme}" for phase in ("before", "after")]
+    return all(
+        Path(f"{stems[0]}-{part}.png").is_file()
+        and Path(f"{stems[1]}-{part}.png").is_file()
+        and filecmp.cmp(f"{stems[0]}-{part}.png", f"{stems[1]}-{part}.png", shallow=False)
+        for part in ("top", "full")
+    )
+
+
 def capture(page, base: str, path: str, login: str | None, wait: str | None, stem: Path, snapshot: Path) -> None:
     if login:
         page.goto(base + login)
@@ -300,6 +319,18 @@ def main() -> int:
                     context.close()
         browser.close()
 
+    unchanged = set()
+    if args.before:
+        for page_id, _, _ in pages:
+            for width in widths:
+                for scheme in schemes:
+                    if same_shots(args.out, page_id, width, scheme):
+                        unchanged.add((page_id, width, scheme))
+                        cells[("after", page_id, width, scheme)] = (
+                            '<p class="same">Identical to before: nothing changed in this layout.</p>'
+                        )
+    identical = len(unchanged)
+
     sections = []
     for page_id, label, path in pages:
         rows = []
@@ -312,16 +343,26 @@ def main() -> int:
                 )
                 size = "phone" if width <= PHONE_MAX else "desktop"
                 rows.append(
-                    f'<div class="row {size}" data-view="{width} {scheme}" style="--phases:{len(phases)}">'
-                    f"<h3>{layout_name(width)}, {scheme}</h3>{figures}</div>"
+                    (
+                        (page_id, width, scheme) in unchanged,
+                        f'<div class="row {size}" data-view="{width} {scheme}" style="--phases:{len(phases)}">'
+                        f"<h3>{layout_name(width)}, {scheme}</h3>{figures}</div>",
+                    )
                 )
+        # Changed layouts first, so the reviewer's eye lands on them; sort is stable, so order is otherwise kept.
+        rows.sort(key=lambda row: row[0])
         page_links = " · ".join(
             real_links(links.get((phase, page_id), f"{phase}-{page_id}.mhtml"), base + path, f"{phase} ")
             for phase, base in phases
         )
         sections.append(
-            f'<section class="panel"><h2>{html.escape(label)}</h2><p>{page_links}</p>{"".join(rows)}</section>'
+            (
+                all(same for same, _ in rows),
+                f'<section class="panel"><h2>{html.escape(label)}</h2><p>{page_links}</p>'
+                f'{"".join(row for _, row in rows)}</section>',
+            )
         )
+    sections.sort(key=lambda section: section[0])
 
     now = datetime.now().astimezone()
     shots = len(cells) - failures
@@ -329,7 +370,8 @@ def main() -> int:
     summary = (
         f'<div class="pills"><span class="pill"><strong>{shots}</strong> screenshots</span>'
         f'<span class="pill{failed_tone}"><strong>{failures}</strong> failed</span>'
-        f'<span class="pill"><strong>{" and ".join(p for p, _ in phases)}</strong></span>'
+        + (f'<span class="pill"><strong>{identical}</strong> unchanged</span>' if args.before else "")
+        + f'<span class="pill"><strong>{" and ".join(p for p, _ in phases)}</strong></span>'
         f'<span class="pill">generated <strong>{now.day} {now:%b %Y, %H:%M}</strong></span></div>'
     )
     index = args.out / "index.html"
@@ -340,7 +382,7 @@ def main() -> int:
             '<p class="muted">Each picture is the first screen of a page: click it to open the actual page, '
             "or use the link under it for a full-length screenshot.</p></header>"
             + view_filter(widths, schemes)
-            + "".join(sections)
+            + "".join(section for _, section in sections)
             + FILTER_SCRIPT,
         ),
         "utf-8",

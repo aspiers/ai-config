@@ -3,7 +3,8 @@ name: submitting-upstream
 description: >-
   Prepare and publish upstream issues, feature requests, discussions, pull or
   merge requests, and patch submissions in the channel the canonical project
-  expects. Use when reporting a problem upstream, requesting a feature,
+  expects. Use when reporting a problem upstream, drafting a comment on an
+  upstream issue, pull request or discussion, requesting a feature,
   contributing a change, or asking to submit upstream.
 ---
 
@@ -170,6 +171,10 @@ Present:
 - the canonical destination and chosen submission type;
 - relevant guidance and whether each requirement is satisfied;
 - existing upstream work and how this submission relates to it;
+- the project's AI-contribution policy, quoted with its URL, or that none
+  was found and where you looked, and whether the draft complies, including
+  whether it carries an AI signature. Do this for every draft, comments
+  included, so the user can judge compliance before approving;
 - the exact draft, in an Orca tab when running inside Orca (see the global
   rules);
 - for code, the base, commits, diff scope, and verification results;

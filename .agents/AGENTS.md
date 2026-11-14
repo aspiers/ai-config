@@ -135,8 +135,8 @@
   for a way not to need it. Give every wait loop a time limit, and check
   its exit condition can come true: `pgrep -f <pattern>` matches the
   shell running the loop, so it never exits.
-- Before overwriting a file or page, diff it as it is now against the
-  replacement, in a step before the write, and keep what the replacement
+- Before overwriting a file, page or device, diff or check it first: in
+  its own step, or as a test that aborts the write. Keep what the write
   would drop unless the user agreed to lose it.
 - Ask before acting on the user's desktop or devices, even read-only:
   synthetic keys or clicks, grabbing input devices, opening windows or

@@ -231,6 +231,17 @@ read` the agent. Your memory of earlier turns, and status relayed by
 another session, are stale. On 2026-10-31 a coordinator twice listed
 agents as still working hours after they had reported or gone idle.
 
+An agent's report of what the user said or chose is its paraphrase, not
+the user's words. Before telling the user what they decided, or building a
+question on it, find their words in that agent's pane or session
+transcript and quote them, or say whose account it is ("the worker reports
+you said ..."). Claude Code transcripts store a message the user typed
+mid-turn as a `queued_command` attachment, not a user message, so search
+the raw `.jsonl` text, not only its user messages. On 2026-11-08 a
+coordinator told the user they had "kept it out of that worker's job",
+which they did not recognise; its later check read only plain user
+messages and wrongly told them they had never called it out of scope.
+
 The mailbox lives only as long as your terminal, so clear pending requests
 before moving that terminal to unrelated work. `check` on a handle Orca
 doesn't know, such as one from before a restart, prints "No messages." and

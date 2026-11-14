@@ -335,8 +335,11 @@ A change to a Markdown file the user must review, such as an instruction,
 skill or doc, is the exception: open its diff tab without asking, before
 your question.
 
-Never show a diff as text: no `.diff` or `.patch` file opened with `file
-open`, and no `git diff` output in a Markdown tab. Use Orca's diff view.
+Never show a diff anywhere but Orca's diff view: no `.diff` or `.patch`
+file opened with `file open`, no `git diff` output in a Markdown tab, and
+no diff rendered as an HTML page in a browser tab. These are examples: a
+format this list leaves out is banned too. When `file diff` can't reach a
+change, make the change reachable as described below.
 
 `file diff` only shows uncommitted changes. To show one already committed,
 such as a worker's branch before merging, put the base version of the file
@@ -408,6 +411,7 @@ leaves the notes pointing at the old path.
 
 ## Showing a page, HTML file or screenshot to the user
 
+A diff is never a page to render; see "Offer Orca's diff view for review".
 `file open` opens an editor tab, which shows HTML as source. Open a rendered
 page, such as an HTML report, in Orca's built-in browser:
 

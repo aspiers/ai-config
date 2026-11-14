@@ -360,6 +360,21 @@ Once the user has answered, undo it with `git -C <branch worktree> reset
 `HEAD` and the working tree alone, unlike copying the branch's file into
 another checkout.
 
+`file diff` reaches only repositories Orca knows and branches checked out
+in a worktree. Check `repo list` and `git worktree list`, and fill the gap
+rather than falling back to another view:
+
+- If the repository is missing from `repo list`, ask the user whether to
+  add it with `repo add --path <main checkout>`, then put it in its group
+  (see "Workaround: put every project you add in its group").
+- If no worktree has the branch checked out, ask whether to create one
+  with `worktree create --repo path:<main checkout> --name <slug>
+  --base-branch <branch> --parent-worktree path:<main checkout>`, which
+  starts a new branch at that commit. Remove it through Orca once the user
+  has answered, as in "Cleaning up after a handoff agent's branch merges".
+
+Then use the steps above in that worktree.
+
 A Markdown draft of text to publish, such as a PR body, goes in an Orca
 tab instead, as described next, and so does a report, spec or design
 written for the user to read.

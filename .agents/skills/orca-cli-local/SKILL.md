@@ -462,12 +462,16 @@ window less padding and scrolls in its own `overflow-x: auto` box when
 too narrow.
 
 Open a screenshot or other image you took to show a result the same way,
-in the same turn: the browser tab renders a PNG. For several, such as
-before and after at two widths, write one HTML page showing them side by
-side with captions, and open that instead of a tab per image. Listing
-their paths in a report doesn't count, even when a brief asked for paths:
-on 2026-11-07 a worker reported committed screenshot paths three times,
-and the user had to ask to see them.
+in the same turn: the browser tab renders a PNG. For screenshots of web UI
+before and after a change, at any widths or colour schemes, load
+`presenting-ui-previews` and open the gallery it builds; don't write your
+own page or capture script. On 2026-11-08 an agent following older
+wording here hand-wrote a before/after page and never loaded that skill.
+For several other images, write one HTML page showing them side by side
+with captions, and open that instead of a tab per image. Listing their
+paths in a report doesn't count, even when a brief asked for paths: on
+2026-11-07 a worker reported committed screenshot paths three times, and
+the user had to ask to see them.
 
 ## Workaround: put every project you add in its group
 

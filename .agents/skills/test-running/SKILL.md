@@ -1,6 +1,6 @@
 ---
 name: test-running
-description: Discover and run tests that provide meaningful evidence for a code change. Use after implementation, before handoff or commit, or when the user asks to validate behavior, including checking a desktop, window-manager, keyboard or other GUI change by hand.
+description: Discover and run tests that provide meaningful evidence for a code change. Use after implementation, before handoff or commit, before running any integration, end-to-end or pre-commit gate command that a brief or project doc names (such as `just test` or `go test -tags=integration`), or when the user asks to validate behavior, including checking a desktop, window-manager, keyboard or other GUI change by hand.
 ---
 
 # Test Running

@@ -112,9 +112,10 @@
   `orca-cli-local` inside Orca) and set up the branch and worktree it
   calls for. Clean up any worktree, branch or agent terminal as they
   describe, e.g. once delegated work merges.
-- Commit each tested, self-contained change as soon as it passes, unless
-  the user or repository says otherwise, whatever the harness default.
-  Stage only your own changes (`git-staging`); commit with `git-commit`.
+- Commit each self-contained change once `test-running` passes it,
+  unless the user or repository says otherwise, whatever the harness
+  default. Stage only your own changes (`git-staging`); commit with
+  `git-commit`.
 - Put only scratch files in the repo's `tmp/`, which is gitignored and
   goes with the worktree. Never assume a report or other output the user
   may want again is scratch: keep it where the repository keeps its kind,

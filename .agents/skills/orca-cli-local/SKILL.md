@@ -27,6 +27,12 @@ the failure to avoid.
   through a `working` mixdown branch in that repo, say so and tell the
   worker to load `git-branch-management` before its first commit, and to
   ask you to remix rather than run or merely report one.
+- When a brief names the skills to load, also name every skill its steps
+  need: workers load the ones listed and look no further. A brief asking
+  for before/after screenshots of web UI names `presenting-ui-previews`.
+  On 2026-11-08 a worker whose brief named it used it; two whose briefs
+  named other skills but not it, later that day and on 2026-11-09,
+  hand-wrote a gallery instead.
 - Open every brief you write for another agent, however you start it, by
   saying who sent it and what the user asked for, e.g. "This brief comes
   from the coordinator agent, not the user. The user asked for: <their

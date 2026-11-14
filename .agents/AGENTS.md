@@ -120,6 +120,7 @@
 - Before using `npx`, `bunx`, `pnpm dlx` or `uvx`, run `type -a <tool>`:
   an installed copy may carry local patches and wins over the runner.
 - Write `git diff --no-ext-diff`, flag after `diff`.
+- Reload a skill loaded before a compaction before following it again.
 - Watch anything you started that finishes later, such as CI or agents
   you handed work to, to completion: before ending a turn, arm a
   background wait that wakes you when it reports, so the user never has

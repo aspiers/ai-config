@@ -10,7 +10,8 @@ Prefer it whenever any of these hold:
 - **The tracker applies metadata the API does not.** A GitHub issue form
   (`.github/ISSUE_TEMPLATE/*.yml`) applies its `type:` and `labels:` on
   submission. `gh issue create` bypasses the form, so those must be set by
-  hand and are easy to get subtly wrong.
+  hand and are easy to get subtly wrong. Without triage access to the
+  repository, `gh` can't set them at all: GitHub drops `--label` silently.
 - **Attribution should be the user's.** A submission filed through the user's
   browser session is plainly theirs. Some projects also treat agent-filed
   reports differently.

@@ -175,11 +175,15 @@ change request into permission for another.
 
 ## Who publishes it
 
-Publishing through an API or CLI is not always the right channel. Offer to
-hand the draft to the user to paste into the project's web form when the
-tracker applies metadata the API bypasses — a GitHub issue form applies its
-`type:` and `labels:` on submission, which `gh issue create` does not — or
-when the submission should plainly be the user's own.
+Publishing through an API or CLI is not always the right channel. When the
+tracker applies metadata the API bypasses, such as a GitHub issue form's
+`type:` and `labels:`, the approval question must offer "you paste it into
+the web form", recommended unless the API can set that metadata too. On
+GitHub it can only for a user with triage access, so check
+`gh api repos/<owner>/<repo> --jq .permissions.triage` first. Without it,
+`gh issue create --label` succeeds but GitHub drops the labels silently, and
+the filer can never add them afterwards. Offer the web form too when the
+submission should plainly be the user's own.
 
 For that flow, and for the field-splitting and clipboard sequence it needs,
 read [`reference/manual-web-form-submission.md`](reference/manual-web-form-submission.md).

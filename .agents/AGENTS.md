@@ -58,9 +58,6 @@
   `open-in-user-browser` describes; committing or summarising it doesn't
   count. Inside Orca, show HTML in an Orca browser tab, not an Artifact,
   unless the user wants a shareable link.
-- Sign any issue, PR or comment you post as the user with
-  `_Written by Claude, intent from @<their handle>._`, never "Drafted",
-  even where older comments do, unless `submitting-upstream` says not to.
 - Answer every question the user asked, mid-turn ones and objections
   included, before asking your own. A mid-turn message may arrive hours
   late beside later answers: if they conflict, ask which stands. A
@@ -101,9 +98,6 @@
 - Remove unneeded code only when it relates to the current change.
 - Respect `.editorconfig`; if a repository has none, ask whether to add one.
 - Never leave trailing whitespace, including on blank lines.
-- In HTML pages and Artifacts, never cap a table's width: it spans the
-  window less padding and scrolls in its own `overflow-x: auto` box when
-  too narrow.
 
 ## Tools and workflow
 
@@ -125,7 +119,6 @@
   through `head`.
 - Before using `npx`, `bunx`, `pnpm dlx` or `uvx`, run `type -a <tool>`:
   an installed copy may carry local patches and wins over the runner.
-- For GitHub, use `gh`, not browser automation, unless asked.
 - Write `git diff --no-ext-diff`, flag after `diff`.
 - Watch anything you started that finishes later, such as CI or agents
   you handed work to, to completion: before ending a turn, arm a

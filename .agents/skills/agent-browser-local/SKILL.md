@@ -8,6 +8,9 @@ description: Applies local reliability, viewport, tab-safety, stale-ref, widget,
 Load the upstream `agent-browser` skill for its supported workflow, then apply
 these cross-site rules. Application-specific skills may be stricter.
 
+For GitHub, use `gh`, not browser automation, unless the user asks for the
+browser.
+
 ## Evidence provenance
 
 - Viewport device-pixel behavior was empirically verified at DPR 1.5; the

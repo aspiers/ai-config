@@ -75,8 +75,8 @@ a submission at all.
 
 - **The project objects to AI labels or AI-labelled content.** The user
   approves the exact text before anything is posted, and it carries no AI
-  signature or other AI label. This overrides the global rule to sign
-  posts as written by Claude.
+  signature or other AI label. This overrides "Sign what you post"
+  below.
 - **The project rejects AI contributions outright.** Removing the label
   would hide from the maintainer the very thing they asked not to
   receive, so do not draft around the ban. Tell the user what the policy
@@ -107,6 +107,13 @@ template, draft a concise title and a body containing the useful subset of:
 State evidence precisely and remove secrets, personal data, private URLs, and
 unrelated local details. Do not invent labels, severity, maintainer decisions,
 or implementation requirements that the project has not established.
+
+### Sign what you post
+
+Sign every issue, PR, discussion or comment you post as the user with
+`_Written by Claude, intent from @<their handle>._` (`gh api user -q
+.login` prints the handle). Never write "Drafted", even where older posts
+do.
 
 ### Do not hard-wrap prose
 

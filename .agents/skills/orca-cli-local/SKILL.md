@@ -457,6 +457,9 @@ Confirm it loaded with `tab show --page <id>`, passing
 `result.browserPageId` from the create output (not its top-level `id`); it
 reports the title and URL. Write the file as a full document with
 `<!doctype html>` and a charset meta, or it renders in quirks mode.
+In HTML pages and Artifacts, never cap a table's width: it spans the
+window less padding and scrolls in its own `overflow-x: auto` box when
+too narrow.
 
 Open a screenshot or other image you took to show a result the same way,
 in the same turn: the browser tab renders a PNG. For several, such as

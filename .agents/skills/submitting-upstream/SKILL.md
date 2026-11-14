@@ -86,6 +86,17 @@ a submission at all.
   first, or does not submit.
 - **The scope is unclear**, such as a ban stated in one feature's thread.
   Quote it and let the user judge whether it applies.
+- **No policy is stated, and the project is about AI.** Its main purpose
+  is building, running or extending AI models or agents: an agent harness
+  or an extension, plugin or skill for one, an AI coding tool, an LLM SDK,
+  an MCP server. Presume it welcomes AI-generated contributions: draft,
+  post and answer follow-up replies without extra caution, and leave off
+  the AI signature. A project that merely has an AI feature among others
+  doesn't count. A written policy or a maintainer's statement you come
+  across still wins over the presumption.
+
+Take each project's stance from its own documents and maintainers. Never
+carry another project's AI rules over to it.
 
 ## Prepare the submission
 
@@ -113,8 +124,8 @@ or implementation requirements that the project has not established.
 
 Sign every issue, PR, discussion or comment you post as the user with
 `_Written by Claude, intent from @<their handle>._` (`gh api user -q
-.login` prints the handle). Never write "Drafted", even where older posts
-do.
+.login` prints the handle), unless "AI-generated content" above says to
+leave it off. Never write "Drafted", even where older posts do.
 
 ### Do not hard-wrap prose
 
@@ -172,7 +183,8 @@ Present:
 - relevant guidance and whether each requirement is satisfied;
 - existing upstream work and how this submission relates to it;
 - the project's AI-contribution policy, quoted with its URL, or that none
-  was found and where you looked, and whether the draft complies, including
+  was found and where you looked, or that the project is about AI so the
+  presumption above applies, and whether the draft complies, including
   whether it carries an AI signature. Do this for every draft, comments
   included, so the user can judge compliance before approving;
 - the exact draft, in an Orca tab when running inside Orca (see the global

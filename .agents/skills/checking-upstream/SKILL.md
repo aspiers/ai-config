@@ -57,6 +57,8 @@ Find existing upstream knowledge or work before taking action.
    discussion venues for terms such as AI, LLM, Copilot, ChatGPT, Claude
    and "generated". Maintainers often state the policy only in a comment
    on an unrelated thread, so a check of policy files alone is not enough.
+   Skip this step when the project is about AI, as `submitting-upstream`
+   defines it: such a project is presumed to welcome AI contributions.
 6. Read plausible matches enough to verify relevance. Note their status,
    latest meaningful activity, linked work, decisions, workarounds, and
    blockers.
@@ -64,7 +66,8 @@ Find existing upstream knowledge or work before taking action.
    - canonical upstream and tracker URLs;
    - which venues were searched, and which exist but were not searched;
    - any AI-contribution policy or maintainer statement, quoted with its
-     URL, date and the thread it appeared in, or that none was found;
+     URL, date and the thread it appeared in, or that none was found, or
+     that the search was skipped because the project is about AI;
    - relevant matches with title, status, URL, and why they match;
    - an assessment: active work, discussion only, previously resolved, or no
      relevant match;

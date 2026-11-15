@@ -143,7 +143,6 @@ status_line = [
   "thread-title",
 ]
 status_line_use_colors = true
-terminal_title = ["thread-title"]
 screen_reader_detection_done = true
 
 [tui.model_availability_nux]

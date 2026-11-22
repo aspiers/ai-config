@@ -121,7 +121,15 @@ The browser session **must already be logged in to Xero** before any of the
 report/automation workflows below will work. Otherwise `go.xero.com` simply
 redirects to `login.xero.com`.
 
-- **Browser-session login** (the relevant kind here): use the `agent-browser
+- **On a login form, take a screenshot first.** The agent-browser profile
+  often has the email and password filled in already, and a snapshot never
+  shows field values (`textbox "Email"` looks the same empty or filled). If
+  both fields are filled, just click `Log in`. This also keeps the page's
+  `returnUrl`, so a flow that redirected to login, such as saving an
+  `in.xero.com` online bill as a bill, resumes after 2FA. Verified
+  2026-11-22: clicking `Log in` on the prefilled form went straight to 2FA,
+  with the bill's `returnUrl` intact.
+- **Otherwise** (fields empty), use the `agent-browser
   auth` subcommand with the saved `xero` credential profile, if available. Run
   `agent-browser auth login xero` — it waits for the login form fields, fills
   them, and submits. (`agent-browser auth list` shows the available profiles;

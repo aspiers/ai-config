@@ -34,6 +34,10 @@ browser.
 
 Ref ids such as `@e42` are ephemeral and may be reassigned after any update.
 
+A snapshot shows a textbox's label, never its value, so a form the browser
+has prefilled (such as a saved login) looks empty. Take a screenshot before
+filling or replacing what is in a form.
+
 ## Native commands first — JS writes need human approval
 
 Use native subcommands (`get`, `find`, `scrollintoview`, `click`, `fill`,

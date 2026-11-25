@@ -516,8 +516,9 @@ income.**
 
 ### "Show GBP items only" checkbox
 
-The checkbox ref from snapshot may not toggle correctly. If so, use JS
-instead:
+A native `agent-browser click` on the checkbox ref from `snapshot -i -C`
+toggles it (verified twice in Nov 2026). Confirm it took with the second
+command below; only if it did not, ask before toggling it with JS:
 
 ```bash
 agent-browser eval "document.getElementById('showBankCurrencyToggle').click()"

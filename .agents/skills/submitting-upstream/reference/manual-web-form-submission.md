@@ -91,31 +91,34 @@ labels, so they are not pasted.
    The hint appears in the notification and is not copied. A hint covers
    only its own field.
 
-3. Tell the user the sequence is about to start and what to watch for in the
-   fields; the notifications only name the field.
-
-4. Run [`scripts/paste-form-fields.sh`](../scripts/paste-form-fields.sh) in
-   the foreground on the field files, in form order:
+3. In the same turn as opening the form, run
+   [`scripts/paste-form-fields.sh`](../scripts/paste-form-fields.sh) in the
+   foreground on the field files, in form order:
 
    ```bash
    scripts/paste-form-fields.sh 1-title.txt 2-problem-or-use-case.txt ...
    ```
 
-   For each field it loads the clipboard without a trailing newline, reads
-   it back and aborts on a mismatch, then shows a desktop notification naming
+   Don't explain the sequence first or ask whether the form is ready. Anyone
+   using this flow already knows how it works, and ending the turn to say so
+   sends a turn-end notification too truncated to be useful.
+
+   The script waits 5 seconds, so the user can reach the browser. For each
+   field it then loads the clipboard without a trailing newline, reads it
+   back and aborts on a mismatch, then shows a desktop notification naming
    the form field. A file holding only a `#NOTE:` line gets a notification
    saying what to set, and the clipboard keeps its last contents.
-   Notifications stay up for 10 seconds and stack, and the
-   script advances every 5 seconds, so the user pastes without reporting back
-   between fields. `-f` sets the first delay, `-d` the later ones and `-t`
-   the display time, all in seconds; use them when the user asks for a
-   different pace.
+   Notifications stay up for 10 seconds and stack, and the script advances
+   every 5 seconds, so the user pastes without reporting back between
+   fields. `-s` sets the start delay, `-f` the first field's delay, `-d` the
+   later ones and `-t` the display time, all in seconds; use them when the
+   user asks for a different pace.
 
    It picks `wl-copy`, `xclip`, `xsel` or `pbcopy` to suit the session, and
    `notify-send` or macOS `osascript` for notifications. Under `osascript`,
    macOS decides how long a notification stays up.
 
-5. Name the field file paths once, so the user can re-run the script on a
+4. Name the field file paths once, so the user can re-run the script on a
    single field if a paste goes wrong or they miss a window.
 
 ## Before they submit

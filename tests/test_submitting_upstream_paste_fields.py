@@ -67,6 +67,7 @@ class PasteFormFieldsTests(unittest.TestCase):
         self.assertEqual(
             self.log.read_text().splitlines(),
             [
+                "sleep 5",
                 "notify -t 10000 Field 1/3 ready, next in 5s "
                 "Paste into: Title — Select all first",
                 "sleep 5",
@@ -78,12 +79,18 @@ class PasteFormFieldsTests(unittest.TestCase):
         )
 
     def test_delay_options_override_defaults(self) -> None:
-        result = self.run_script("-f", "8", "-d", "2", "-t", "4")
+        result = self.run_script("-s", "7", "-f", "8", "-d", "2", "-t", "4")
         self.assertEqual(result.returncode, 0, result.stderr)
         log = self.log.read_text()
+        self.assertTrue(log.startswith("sleep 7\n"))
         self.assertIn("sleep 8\n", log)
         self.assertIn("sleep 2\n", log)
         self.assertIn("notify -t 4000 ", log)
+
+    def test_zero_start_delay_skips_the_initial_wait(self) -> None:
+        result = self.run_script("-s", "0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.log.read_text().startswith("notify "))
 
     def test_clipboard_gets_exact_content_without_note_or_trailing_newline(
         self,
@@ -102,7 +109,7 @@ class PasteFormFieldsTests(unittest.TestCase):
         self.assertIn("clipboard mismatch", result.stderr)
         self.assertEqual(
             self.log.read_text().splitlines(),
-            ["notify -t 10000 Paste aborted Clipboard check failed for Title"],
+            ["sleep 5", "notify -t 10000 Paste aborted Clipboard check failed for Title"],
         )
 
     def test_reference_drives_the_script(self) -> None:

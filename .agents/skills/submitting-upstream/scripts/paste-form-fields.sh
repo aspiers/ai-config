@@ -3,7 +3,7 @@
 # onto the clipboard, announce every field with a desktop notification that
 # names it, and advance on a timer so the user never has to report back.
 #
-# Usage: paste-form-fields.sh [-f FIRST_DELAY] [-d DELAY] [-t DISPLAY_SECS] FILE...
+# Usage: paste-form-fields.sh [-s START_DELAY] [-f FIRST_DELAY] [-d DELAY] [-t DISPLAY_SECS] FILE...
 #
 # The field label comes from the filename: 2-problem-or-use-case.txt becomes
 # "Problem or use case". A first line of "#NOTE: text" is shown in the
@@ -11,17 +11,19 @@
 # to set by hand, such as a checkbox or dropdown, and leaves the clipboard alone.
 set -euo pipefail
 
+start_delay=5
 first_delay=5
 delay=5
 display_secs=10
 
 usage() {
-    echo "usage: ${0##*/} [-f FIRST_DELAY] [-d DELAY] [-t DISPLAY_SECS] FILE..." >&2
+    echo "usage: ${0##*/} [-s START_DELAY] [-f FIRST_DELAY] [-d DELAY] [-t DISPLAY_SECS] FILE..." >&2
     exit 2
 }
 
-while getopts 'f:d:t:h' opt; do
+while getopts 's:f:d:t:h' opt; do
     case $opt in
+        s) start_delay=$OPTARG ;;
         f) first_delay=$OPTARG ;;
         d) delay=$OPTARG ;;
         t) display_secs=$OPTARG ;;
@@ -72,6 +74,10 @@ field_label() {
     # Why not ${name^}: macOS still ships bash 3.2.
     printf '%s%s' "$(printf '%s' "${name:0:1}" | tr '[:lower:]' '[:upper:]')" "${name:1}"
 }
+
+# Why: lets the agent open the form and start in one step, giving the user
+# time to reach the browser without being asked whether they are ready.
+((start_delay > 0)) && sleep "$start_delay"
 
 total=$#
 i=0

@@ -28,9 +28,31 @@ export const STOP_REASON =
     'The user can now see that context. Call AskUserQuestion now, with no text ' +
     'before the call.'
 
+// A reply that promises a questionnaire ("The questionnaire follows", "I'll
+// ask in the questionnaire next") and then ends the turn never sends it.
+// Agents did this at least 15 times in Nov-Dec 2026 transcripts. The pattern
+// also matches a few replies that only mention a questionnaire, hence the
+// way out in the reason.
+export const ANNOUNCED_REASON =
+    'Your reply says a questionnaire follows, but the turn ended without ' +
+    'one. Call AskUserQuestion now, with no text before the call, unless ' +
+    'the question waits on something still to come.'
+
+const ANNOUNCEMENT = new RegExp(
+    [
+        String.raw`\b(questionnaire|question picker|selector)\b[^.\n?!]{0,60}\b(follows|below|next|now|right after)\b`,
+        String.raw`\b(questions?|options) (that )?(follow|below)\b`,
+        String.raw`\bI(?:'ll| will) (?:now )?(?:ask|put|send)\b[^.\n]{0,60}\b(questionnaire|question picker|selector|as a question)\b`,
+    ].join('|'),
+    'i',
+)
+
+// Only the reply's closing lines: an announcement comes last.
+export const announcesQuestion = (text: string) => ANNOUNCEMENT.test(text.slice(-400))
+
 const MAIN = 'main'
 
-type Step = { hidden: boolean; visible: boolean }
+type Step = { hidden: boolean; visible: boolean; text: string }
 
 // Keyed by agent loop, so a subagent's step cannot mask the main loop's.
 const steps = new Map<string, Step>()
@@ -40,12 +62,15 @@ const pending = new Map<string, 'denied' | 'reask'>()
 
 export const register: Register = on => {
     on('turn.step', async function* ($, e, next) {
-        const step: Step = { hidden: false, visible: false }
+        const step: Step = { hidden: false, visible: false, text: '' }
         steps.set(e.agentId ?? MAIN, step)
         const stream = next(e)
         for await (const chunk of stream) {
             if (chunk.kind === 'thinking' && chunk.text.trim()) step.hidden = true
-            if (chunk.kind === 'text' && chunk.text.trim()) step.visible = true
+            if (chunk.kind === 'text') {
+                step.text += chunk.text
+                if (chunk.text.trim()) step.visible = true
+            }
             yield chunk
         }
         return await stream.result
@@ -63,9 +88,14 @@ export const register: Register = on => {
     }).catch(($, e, next) => next(e))
 
     on('classic.Stop', ($, e, next) => {
-        if (pending.get(MAIN) !== 'denied') return next(e)
+        if (pending.get(MAIN) === 'denied') {
+            pending.set(MAIN, 'reask')
+            return { block: STOP_REASON }
+        }
+        // stop_hook_active: this stop follows one we blocked, so block only once.
+        if (e.stop_hook_active || !announcesQuestion(steps.get(MAIN)?.text ?? '')) return next(e)
         pending.set(MAIN, 'reask')
-        return { block: STOP_REASON }
+        return { block: ANNOUNCED_REASON }
     }).catch(($, e, next) => next(e))
 
     // A new prompt from the user drops a re-ask that never happened, so it

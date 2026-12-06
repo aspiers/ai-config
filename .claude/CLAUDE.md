@@ -12,8 +12,10 @@ context keeps the full text. This includes text written just before an
 - Write drafts, tables and findings the user must review before answering
   a questionnaire as plain text immediately before it, never only in a
   file. Inside Orca, a Markdown draft goes in an Orca tab instead (see the
-  global rules). A hook makes you restate that text as a reply if it was
-  hidden.
+  global rules).
+- Make the questionnaire call in the same response as that text. Never
+  end a reply by announcing it ("The questionnaire follows"): ending the
+  reply ends the turn, and the question is never sent.
 - If told that content was not shown to the user, write it out in full as
   your reply.
 

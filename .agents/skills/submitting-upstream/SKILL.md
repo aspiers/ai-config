@@ -74,10 +74,12 @@ them, report the conflict instead of silently choosing one.
 Settle this before drafting anything, since it can decide whether there is
 a submission at all.
 
+- **The project asks for AI use to be disclosed or labelled.** Use the
+  form it requires. If it names none, add the AI signature described in
+  "AI signature" below.
 - **The project objects to AI labels or AI-labelled content.** The user
   approves the exact text before anything is posted, and it carries no AI
-  signature or other AI label. This overrides "Sign what you post"
-  below.
+  signature or other AI label.
 - **The project rejects AI contributions outright.** Removing the label
   would hide from the maintainer the very thing they asked not to
   receive, so do not draft around the ban. Tell the user what the policy
@@ -86,14 +88,18 @@ a submission at all.
   first, or does not submit.
 - **The scope is unclear**, such as a ban stated in one feature's thread.
   Quote it and let the user judge whether it applies.
+- **No policy is stated.** Leave off the AI signature, and don't mention
+  AI authorship in the draft, unless the user maintains or co-maintains
+  the project: then sign. On GitHub, `gh api repos/<owner>/<repo> --jq
+  .permissions` shows `maintain` or `admin` for a maintainer.
 - **No policy is stated, and the project is about AI.** Its main purpose
   is building, running or extending AI models or agents: an agent harness
   or an extension, plugin or skill for one, an AI coding tool, an LLM SDK,
   an MCP server. Presume it welcomes AI-generated contributions: draft,
-  post and answer follow-up replies without extra caution, and leave off
-  the AI signature. A project that merely has an AI feature among others
-  doesn't count. A written policy or a maintainer's statement you come
-  across still wins over the presumption.
+  post and answer follow-up replies without extra caution. A project that
+  merely has an AI feature among others doesn't count. A written policy or
+  a maintainer's statement you come across still wins over the
+  presumption.
 
 Take each project's stance from its own documents and maintainers. Never
 carry another project's AI rules over to it.
@@ -120,12 +126,13 @@ State evidence precisely and remove secrets, personal data, private URLs, and
 unrelated local details. Do not invent labels, severity, maintainer decisions,
 or implementation requirements that the project has not established.
 
-### Sign what you post
+### AI signature
 
-Sign every issue, PR, discussion or comment you post as the user with
-`_Written by Claude, intent from @<their handle>._` (`gh api user -q
-.login` prints the handle), unless "AI-generated content" above says to
-leave it off. Never write "Drafted", even where older posts do.
+Sign a post only where "AI-generated content" above calls for it, and
+then with `_Written by AI, intent from @<their handle>._` (`gh api user
+-q .login` prints a GitHub handle). Never name the model or its vendor,
+and never write "Drafted", even where older posts do. Don't ask the user
+for their handle unless a signature needs it.
 
 ### Do not hard-wrap prose
 
@@ -184,9 +191,10 @@ Present:
 - existing upstream work and how this submission relates to it;
 - the project's AI-contribution policy, quoted with its URL, or that none
   was found and where you looked, or that the project is about AI so the
-  presumption above applies, and whether the draft complies, including
-  whether it carries an AI signature. Do this for every draft, comments
-  included, so the user can judge compliance before approving;
+  presumption above applies, and whether the draft complies. Mention the
+  AI signature only when the draft carries one or a policy forbids it. Do this
+  for every draft, comments included, so the user can judge compliance
+  before approving;
 - the exact draft, in an Orca tab when running inside Orca (see the global
   rules);
 - for code, the base, commits, diff scope, and verification results;

@@ -210,11 +210,8 @@ review body:
 
 ### 7. Post replies
 
-Sign every reply as `submitting-upstream` "Sign what you post" says:
-
-```markdown
-_Written by Claude, intent from @<their handle>._
-```
+Sign a reply only where `submitting-upstream` "AI signature" calls for it,
+such as on a project the user maintains, and in the form it gives.
 
 **Inline thread reply** (when a GraphQL `id` exists from step 2 — preferred
 because it groups under the original thread):

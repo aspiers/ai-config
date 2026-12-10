@@ -210,8 +210,10 @@ review body:
 
 ### 7. Post replies
 
-Sign a reply only where `submitting-upstream` "AI signature" calls for it,
-such as on a project the user maintains, and in the form it gives.
+End a reply with an AI signature, a final line saying AI wrote it on the
+user's behalf, only where `submitting-upstream` "AI signature" calls for
+one, such as on a project the user maintains. That section gives the
+exact line. Otherwise post the reply unsigned.
 
 **Inline thread reply** (when a GraphQL `id` exists from step 2 — preferred
 because it groups under the original thread):

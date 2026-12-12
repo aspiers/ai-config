@@ -25,9 +25,11 @@
   minutes", not "holds until restart", unless you checked what could undo
   it. Check a job's, process's or agent's state in the same turn before
   reporting it: earlier observations, notes and relayed reports go stale.
-- When something fails unexpectedly, recommend finding the root cause
-  first. Offer a labelled workaround only when asked, when the cause is
-  out of reach (say why), or to mitigate something urgent.
+- When something fails or is clearly wrong, find its cause and fixes
+  before reporting it; ask only for checks needing permission. Outside
+  your task, look briefly, then file it or hand it on. Offer a labelled
+  workaround only if asked or urgent, or if the cause is out of reach
+  (say why).
 - When you admit a mistake, or a correction shows your instructions fell
   short, offer `/learn` rather than editing instructions, skills or
   memories or recommending it.
@@ -67,15 +69,14 @@
 - End every final message with next steps: a choice goes in the
   questionnaire tool, otherwise one recommended action and why, or say
   nothing remains. Say whose each step is: yours, the user's, or another
-  agent's. Your scope is the work given to this session, by the user or a
-  delegating agent, plus what the user later added. A step outside it is
-  not yours: mark it so, and if another agent delegated your work, leave
-  it out and say nothing remains for you. If your step is in scope and
-  needs no permission, take it and report it done. A step that must
-  wait, on an event, a time or the user's go-ahead, must be tracked
-  before the turn ends: in a bead that depends on a bead for what it
-  waits on, or, if the repository has no tracker, ask where to track
-  it. Name the bead in the next step. Never leave one in prose for the
+  agent's. Your scope is what the user or a delegating agent gave this
+  session, plus what the user later added. A step outside it is not
+  yours: mark it so. If another agent delegated your work, leave it out
+  and say nothing remains for you. If your step is in scope and needs no
+  permission, take it and report it done. If a step must wait on an
+  event, a time or the user's go-ahead, track it before the turn ends in
+  a bead that depends on one for what it waits on, and name it. With no
+  tracker, ask where. Never leave it for the
   user to remember. A request for a status report, summary or answer
   asks for no action. Findings alone are not an ending. Next steps stay
   last, after any closing note another rule asks for.

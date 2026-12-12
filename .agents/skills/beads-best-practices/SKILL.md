@@ -317,6 +317,17 @@ Do not silently expand the active bead's scope. Routine steps already required
 by its stated task and acceptance criteria remain in that bead and do not need
 separate per-command issues.
 
+When a problem you notice is outside the active bead's scope, do not let it
+derail that bead:
+
+- Look only long enough to describe the problem and its likely cause in the
+  new bead.
+- If it is clearly worth doing now, hand it to a separate agent or worker. If
+  a coordinator started you, send it the bead instead of starting agents
+  yourself.
+- If you can't tell whether it is worth doing now, ask the user. Otherwise
+  leave the bead in the queue.
+
 ## File Bugs Against Current Code
 
 Before filing a bug you found on a branch, fetch and check whether the trunk

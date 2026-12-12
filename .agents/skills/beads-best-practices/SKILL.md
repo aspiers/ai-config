@@ -311,8 +311,8 @@ When a distinct work item emerges during another task:
 Create the bead even when the work will be deferred or handed to someone
 else, including cleanup that waits on an event, such as removing temporary
 debug logging once the fault it watches for is captured: a bead for the
-event, and a cleanup bead that depends on it. A follow-up named only in a
-reply's next steps is untracked work.
+event, and a cleanup bead that depends on it. A follow-up, or a defect you
+noticed and left alone, is untracked work if only a reply names it.
 Do not silently expand the active bead's scope. Routine steps already required
 by its stated task and acceptance criteria remain in that bead and do not need
 separate per-command issues.

@@ -328,6 +328,28 @@ publish the independent source branches instead. This boundary keeps the
 upstream-clean structure intact while still giving you a single working
 build.
 
+## Getting a fix into the copy the user runs
+
+Most upstream contributions scratch a personal itch: the user hit the
+problem and needs the fix working on their own machine. Upstream may
+reject it, or take months to release it. So plan for both from the start,
+and treat submission as an addition to local use, never a substitute,
+unless the user says the fix is only for other people.
+
+Find out how the user runs the software, and carry the fix there as well
+as on its source branch:
+
+- from a `working` mixdown: add the branch to the mix, as above;
+- from a distribution package, container image or other packaged build:
+  add it as a patch there, following that packaging's own skill or docs;
+- from an unmodified upstream release: ask how they want to run the fix
+  until a release includes it.
+
+When you ask where a fix worth submitting should go, recommend doing both.
+A narrow workaround already in place, such as a rule for the one
+application that showed the bug, is no reason to leave out the real fix.
+Ask before installing the patched copy or publishing its package.
+
 ## When a branch accumulates unrelated work
 
 Splitting after the fact is more expensive than starting separately, so

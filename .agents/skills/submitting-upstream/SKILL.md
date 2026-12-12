@@ -14,6 +14,16 @@ Prepare the kind of upstream submission the user requested. Do not assume
 that "submit upstream" means a code change: an issue, feature request, or
 discussion needs no branch or commits.
 
+## Cover the user's own copy too
+
+Most contributions scratch a personal itch, and upstream may reject this
+one or take months to release it. Before drafting a code contribution,
+check that the fix is also going into the copy the user runs, as
+`git-branch-management` describes under "Getting a fix into the copy the
+user runs". If it isn't, say so and recommend doing both, even when the
+user asked only for the submission, unless they have said that they don't
+need it themselves.
+
 ## Choose the submission type
 
 Infer the intended artefact from the request and current context:

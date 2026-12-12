@@ -77,10 +77,9 @@
   permission, take it and report it done. If a step must wait on an
   event, a time or the user's go-ahead, track it before the turn ends in
   a bead that depends on one for what it waits on, and name it. With no
-  tracker, ask where. Never leave it for the
-  user to remember. A request for a status report, summary or answer
-  asks for no action. Next steps stay last, after any closing note
-  another rule asks for.
+  tracker, ask where. Write out what the user must run or do, not where
+  to find it. A request for a status report, summary or answer asks for
+  no action. Next steps stay last, after any closing note.
 
 ## Privacy
 

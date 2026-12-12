@@ -155,6 +155,13 @@ and where it is a choice, give the real options and what turns on each. A
 request with no instructions transfers the interruption without transferring
 the context, leaving the person to reconstruct what the agent already knew.
 
+Pointing the user at the bead doesn't hand them its contents. Whenever you
+name it as their next step, run `bd show` on it, then copy the command or
+steps they need into your message, with commands in a code block. They should
+never have to open the bead to act. In December 2026 an agent mentioned a
+bead's `sudo` command in seven replies without writing it out. It had never
+read the command itself, and the user had to ask for it.
+
 ### Keep the Person's Bead Out of the Agent Queue
 
 A person's bead is usually blocked by nothing, so **it appears in `bd ready`

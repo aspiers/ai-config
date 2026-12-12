@@ -165,14 +165,16 @@ takes PRs follows its own rules instead.
 1. After committing, list agent terminals in the main checkout:
    `orca-ide terminal list --worktree path:<main checkout> --json`, keeping
    those whose `agentIdentity` is non-null.
-2. If there is exactly one, it is the coordinator. Send it
+2. The coordinator is the one whose title says so, or otherwise the only
+   one. Without asking the user, send it
    `orca-ide orchestration send --to <handle> --type question` with a
    subject `Merge <branch> into <trunk>` and the commits in the body, then
-   follow `orca-cli-local` "Asking your coordinator to act".
-3. If there are none or several, or no reply comes within 10 minutes, ask
-   the user with the questionnaire tool: pick a coordinator, or let the
-   delegate rebase onto the trunk and run `git -C <main checkout> merge
-   --ff-only <branch>` itself.
+   follow `orca-cli-local` "Asking your coordinator to act", also when it
+   is slow to reply.
+3. Only if there is no coordinator, or several agents and no title says
+   which it is, ask the user with the questionnaire tool: pick a
+   coordinator, or let the delegate rebase onto the trunk and run
+   `git -C <main checkout> merge --ff-only <branch>` itself.
 
 A coordinator that merges cleans up the workspace as `orca-cli-local`
 "Cleaning up after a handoff agent's branch merges" says. A delegate that

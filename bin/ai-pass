@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Usage: ai-pass LABEL PURPOSE ENTRY -- COMMAND [ARG ...]
+
+Ask to read one pass entry. Use a public label and purpose, never a secret.
+Only after approval, feed the first line plus a newline to a trusted command
+on stdin. Requires Python 3, PyGObject and GTK 4. Timed decisions are optional.
+"""
+
+import fcntl
+import hashlib
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import TextIO
+
+SESSION_IDS = (
+    "PI_SESSION_ID",
+    "CLAUDE_CODE_SESSION_ID",
+    "CODEX_THREAD_ID",
+    "OPENCODE_SESSION_ID",
+)
+
+
+def ask(label: str, purpose: str, can_remember: bool) -> tuple[bool, int]:
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
+    from gi.repository import Gdk, GLib, Gtk
+
+    loop = GLib.MainLoop()
+    window = Gtk.Window(title="Permission to read from pass", modal=True)
+    window.set_default_size(600, -1)
+    header = Gtk.HeaderBar(show_title_buttons=False)
+    cancel = Gtk.Button(label="Cancel  (Esc)")
+    cancel.connect("clicked", lambda _: window.close())
+    header.pack_end(cancel)
+    window.set_titlebar(header)
+    style = Gtk.CssProvider()
+    style.load_from_data(b"""
+        .pass-request { padding: 28px; font-size: 1.25rem; }
+        .pass-request .heading { font-size: 1.4em; font-weight: bold; }
+        .pass-request button { padding: 12px 24px; font-weight: bold; }
+        .pass-request .minutes-label { margin-left: 2.5em; }
+    """)
+    Gtk.StyleContext.add_provider_for_display(
+        window.get_display(), style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+    panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+    panel.add_css_class("pass-request")
+    window.set_child(panel)
+
+    def text(value: str) -> Gtk.Label:
+        widget = Gtk.Label(label=value, xalign=0, wrap=True, max_width_chars=48)
+        panel.append(widget)
+        return widget
+
+    text(f"Use {label}?").add_css_class("heading")
+    text(f"Purpose: {purpose}")
+    text("GPG may ask for your passphrase.")
+    panel.append(Gtk.Separator())
+    if can_remember:
+        row = Gtk.Box(spacing=8)
+        remember = Gtk.CheckButton.new_with_mnemonic("_Remember  (Alt+R)")
+        remember.set_hexpand(True)
+        minutes = Gtk.Entry(text="5", width_chars=4, max_width_chars=6)
+        minutes.set_input_purpose(Gtk.InputPurpose.DIGITS)
+
+        def step_minutes(_, key: int, *_args) -> bool:
+            if key not in (Gdk.KEY_Up, Gdk.KEY_Down):
+                return False
+            try:
+                current = int(minutes.get_text())
+            except ValueError:
+                current = 0
+            step = 1 if key == Gdk.KEY_Up else -1
+            minutes.set_text(str(max(1, current + step)))
+            minutes.select_region(0, -1)
+            return True
+
+        arrows = Gtk.EventControllerKey()
+        arrows.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        arrows.connect("key-pressed", step_minutes)
+        minutes.add_controller(arrows)
+        row.append(remember)
+        unit = Gtk.Label.new_with_mnemonic("_Minutes  (Alt+M)")
+        unit.add_css_class("minutes-label")
+        unit.set_mnemonic_widget(minutes)
+        row.append(unit)
+        row.append(minutes)
+        panel.append(row)
+        hint = text("Only this request in this agent session.")
+    else:
+        text("One request only. Session storage unavailable.")
+    answer = (False, 0)
+
+    def choose(button: Gtk.Button, allow: bool) -> None:
+        nonlocal answer
+        duration = 0
+        if can_remember and remember.get_active():
+            try:
+                duration = int(minutes.get_text())
+            except ValueError:
+                pass
+            if duration <= 0:
+                hint.set_text("Enter a positive whole number of minutes.")
+                minutes.grab_focus()
+                return
+        answer = (allow, duration)
+        loop.quit()
+
+    actions = Gtk.Box(spacing=16, homogeneous=True)
+    panel.append(actions)
+    deny = Gtk.Button.new_with_mnemonic("_Deny  (Alt+D)")
+    allow = Gtk.Button.new_with_mnemonic("_Allow  (Alt+A)")
+    allow.add_css_class("suggested-action")
+    for button in (deny, allow):
+        button.connect("clicked", choose, button is allow)
+        actions.append(button)
+    keys = Gtk.EventControllerKey()
+    keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+    keys.connect(
+        "key-pressed", lambda _, key, *_args: key == Gdk.KEY_Escape and window.close()
+    )
+    window.add_controller(keys)
+    window.connect("close-request", lambda _: loop.quit())
+    window.set_focus(deny)
+    window.present()
+    loop.run()
+    window.destroy()
+    return answer
+
+
+def decision_file(store: Path, args: list[str]) -> TextIO | None:
+    sessions = [
+        (key, os.environ[key]) for key in SESSION_IDS if os.getenv(key, "").strip()
+    ]
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    if len(sessions) != 1 or not runtime or not os.path.isabs(runtime):
+        return None
+    # Never use an agent's terminal or OS login as a substitute for a session.
+    scope = [sessions, os.getcwd(), str(store), args, shutil.which(args[4])]
+    key = hashlib.sha256(json.dumps(scope).encode()).hexdigest()
+    try:
+        info = os.lstat(runtime)
+        if info.st_uid != os.getuid() or info.st_mode != (stat.S_IFDIR | 0o700):
+            return None
+        path = Path(runtime) / f"ai-pass-{key}"
+        fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        return os.fdopen(fd, "r+")
+    except OSError:
+        return None
+
+
+def now_ns() -> int:
+    # Include suspend time without extending a grant when the clock is set back.
+    if hasattr(time, "CLOCK_BOOTTIME"):
+        return time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+    return time.time_ns()
+
+
+def approved(store: Path, args: list[str]) -> bool:
+    label, purpose = args[:2]
+    cache = decision_file(store, args)
+    if cache is None:
+        return ask(label, purpose, False)[0]
+    with cache:
+        # Concurrent identical requests must observe the same remembered answer.
+        fcntl.flock(cache, fcntl.LOCK_EX)
+        decision, _, expiry = cache.read().partition(" ")
+        if (
+            decision in ("allow", "deny")
+            and expiry.isdecimal()
+            and int(expiry) > now_ns()
+        ):
+            return decision == "allow"
+        cache.seek(0)
+        cache.truncate()
+        allow, minutes = ask(label, purpose, True)
+        if minutes:
+            expires = now_ns() + minutes * 60_000_000_000
+            cache.write(f"{'allow' if allow else 'deny'} {expires}")
+        return allow
+
+
+def main(args: list[str]) -> int:
+    if args == ["--help"]:
+        print(__doc__)
+        return 0
+    if len(args) < 5 or args[3] != "--" or not args[4]:
+        sys.exit(__doc__)
+    label, purpose, entry = args[:3]
+    if not entry.isprintable() or any(p in ("", ".", "..") for p in entry.split("/")):
+        sys.exit("Expected one relative pass entry.")
+    for field in (label, purpose):
+        if (
+            not field.strip()
+            or not field.isprintable()
+            or field == entry
+            or "/" in field
+        ):
+            sys.exit("Use a public label and purpose without paths.")
+
+    store = Path(
+        os.environ.get("PASSWORD_STORE_DIR") or Path.home() / ".password-store"
+    )
+    try:
+        if not approved(store, args):
+            sys.exit("Pass access denied or cancelled.")
+    except Exception:
+        sys.exit("Could not obtain permission. No pass read attempted.")
+
+    # pass show also lists directories. Never feed a listing to the consumer.
+    if not shutil.which(args[4]):
+        sys.exit("Consumer unavailable. No pass read attempted.")
+    try:
+        if not (store / f"{entry}.gpg").is_file():
+            sys.exit("Expected an existing pass entry.")
+        result = subprocess.run(
+            ["pass", "show", "--", entry],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        sys.exit("Pass read failed or was cancelled.")
+    secret = result.stdout.partition(b"\n")[0]
+    if not secret:
+        sys.exit("Empty first line. Command not started.")
+    try:
+        return subprocess.run(args[4:], input=secret + b"\n").returncode
+    except OSError:
+        sys.exit("Could not start the consumer.")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -20,22 +20,26 @@ description: >-
 
 # Learn from a mistake
 
-You just made a mistake, and the user asked for this, either by invoking
-it or by accepting your offer to run it. Treat this as an
-**interlude**: the goal is to understand why the mistake happened and stop
-it recurring, without derailing the task it interrupted any further.
+The user invoked `/learn` or accepted an offer to run it. That authorizes
+an investigation, not a fix or a risky retry.
 
-## Boundary
+## What can continue
 
-Until the user has chosen from your proposals:
+The original session alone owns the original task. In that session,
+continue already authorized work without waiting for `/learn` or a
+fresh go-ahead.
+Before each step, check whether it could repeat or worsen the mistake,
+rely on a suspect result, or disturb evidence. If so or unsure, hold that
+step and anything that depends on it. Continue independent steps. If
+the risk remains, explain it and ask before proceeding.
 
-- do not fix the mistake itself, and do not edit instructions, skills, or
-  memories on the strength of the investigation, except as the uncommitted
-  drafts step 4 opens for review. Acting early would pre-empt the user's
-  decision and muddy the evidence being examined;
-- do not resume the paused task on your own initiative. If the
-  investigation runs in a separate agent, you may work on the paused
-  task, but only as the user directs.
+For example, if a write may have succeeded, don't retry it blindly. You
+can still run an unrelated test. Explicit stops, production rules and
+other approval requirements still apply, even to read-only work.
+
+Preserve the evidence. Until the user chooses in step 4, don't fix the
+mistake or change instructions, skills or memories because of it, except
+for the uncommitted drafts opened for review.
 
 ## 1. Pin down the mistake
 
@@ -55,13 +59,12 @@ for this again.
 
 ## Delegate where possible
 
-Hand the rest of the interlude to a separate agent so the investigation does
-not fill your context or block the user. Otherwise do steps 2 to 5 inline.
-Exactly one session asks the user the step 4 questions; asking them in two
-places wastes the user's attention.
+Delegate the investigation where possible. Otherwise do steps 2 to 5
+inline. In either case, do independent work before opening a question
+that blocks your session. Only one session asks the step 4 questions.
 
 Before dispatching, write two one-line summaries: what `/learn` is meant to
-address, and the task that was paused to invoke it. Each names the
+address, and where the original task stands. Each names the
 repository or project its work is in, since the delegate may run in
 another. The outcome may arrive long after the user has moved on, possibly
 after compaction, so capture them now rather than reconstructing them later.
@@ -107,15 +110,10 @@ fault, e.g. the one a skill resolves into (`realpath` its directory; its
 main checkout is the first entry of `git worktree list`). Follow that
 repository's rules on where commits go.
 
-Then tell the user in one line where the `/learn` questions will appear, and
-that meanwhile you can continue the paused task if they say so. Do not
-present or ask the proposals in your own session, even if the user raises
-them there. Pass anything they tell you on to the delegate instead of
-starting another agent.
-
-Do not wait for it or relay its outcome: the user sees the questions and
-results first-hand in the delegate's pane. Carry out the remediation the
-user chose on the paused task only if they direct you to.
+Tell the user where the questions will appear, what continues and what's
+held, if anything. Don't wait for the delegate or repeat its questions
+or results. Pass any feedback on the proposals to the delegate instead
+of starting another agent.
 
 ### Otherwise, a subagent investigates and you ask
 
@@ -126,10 +124,9 @@ steps 4 and 5 yourself.
 Prefer a subagent that inherits this conversation, such as Claude Code's
 `fork` subagent type, because the transcript is the main evidence.
 
-Tell the user in one line that the investigation is running, and that
-meanwhile you can continue the paused task if they say so. When the report
-arrives, check that its quotes are real and that its proposals follow
-step 3, then go to step 4.
+Tell the user the investigation is running, what continues and what's
+held, if anything. Keep doing independent work. When the report arrives,
+verify its quotes and check its proposals against step 3, then go to step 4.
 
 ### The brief
 
@@ -153,7 +150,7 @@ Its brief must also tell it:
   pane;
 - to check its quotes before asking, since nobody else will;
 - to apply, verify and commit only what the user chose, and to leave the
-  paused task alone, because that task belongs to you;
+  original task to the original session, even after review;
 - to end with the outcome: the cause, what was applied with commit SHAs, and
   the remediation the user chose. Write a report file only if the user
   asks for one.
@@ -241,12 +238,12 @@ why it started. Open the findings by re-anchoring them, using the two
 summaries from dispatch:
 
 > Here are the findings from `/learn` on [what it was meant to address],
-> which you invoked while working on [the paused task] in [its repository
-> or project]:
+> which you invoked while working on [the original task] in [its
+> repository or project]:
 
 Then give the cause and evidence. Name the repository of every path you
 mention, such as "ai-config's `.agents/AGENTS.md`", whenever the session's
-repository differs from the paused task's. Present the proposals yourself,
+repository differs from the original task's. Present the proposals yourself,
 even when a subagent drafted them, and use the questionnaire tool. Ask one
 question per proposal, never one multi-select covering them all. Each question
 must stand alone: say what the change is, where it goes, and what it fixes, so
@@ -259,12 +256,18 @@ as an uncommitted edit and open each changed file's diff in its own tab,
 as `orca-cli-local` describes. Revert the edits the user declines.
 Elsewhere, show the proposed wording or diff in chat.
 
-## 5. Apply and stop
+## 5. Apply the decisions
 
-Apply only what the user chose, verify it, and handle commits according to
-the repository's policy. You may delegate the edits to a subagent, but
-verify the result yourself. Report what changed, with a one-line reminder of
-where the paused work stood. Then stop: resume the paused task only when the
-user says so.
+Apply only the chosen context changes, verify them and follow the
+repository's commit policy. If you delegate edits, verify them yourself.
+Report the cause, changes and chosen remedy.
+
+- Visible delegate: remind the user where the original task stood at
+  handoff. Relay any instructions for that task to its owner in the
+  user's words. Never take it over. Stop here.
+- Original session, including after an inline review: carry out only the
+  remedy the user authorized, subject to other approvals. Recheck held
+  steps against the risk above and continue safe work without asking
+  again. Finishing the review alone doesn't clear a hold.
 
 [orca-25067]: https://github.com/stablyai/orca/issues/25067

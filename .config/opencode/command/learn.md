@@ -1,5 +1,5 @@
 ---
-description: Pause work to root-cause a mistake you just made
+description: Investigate a mistake at the user's request
 argument-hint: "[mistake, or /command that would have fixed it]"
 ---
 

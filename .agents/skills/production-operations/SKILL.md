@@ -26,7 +26,8 @@ Inspecting state (status, logs, metrics, config, queue listings, `df`,
 
 - **Credentials are always sensitive.** Ask before reading or printing
   private keys, passwords, tokens, API keys, or files likely to contain
-  them, such as `.env` files or config with embedded secrets.
+  them, such as `.env` files or config with embedded secrets. For secrets
+  from `pass`, load [using-pass](../using-pass/SKILL.md) before access.
 - **Personal data needs a clear mandate.** PII, email contents, mail logs,
   and other data covered by GDPR or similar law may be read only when the
   user's request clearly requires it. Investigating whether mail was lost

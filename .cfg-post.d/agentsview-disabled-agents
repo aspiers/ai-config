@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Keep agentsview from scanning providers Adam doesn't use.
+
+Polling their big source trees (Cursor, OpenCode, Zed, VS Code) cost
+seconds of CPU every few minutes. Disabling a provider stops local
+scanning only; sessions already archived from it stay browsable.
+
+Adds to disabled_agents, never removes. With the daemon running, the
+Settings API saves the change and applies it live; otherwise this edits
+config.toml, which the daemon reads at its next start.
+"""
+
+import glob
+import json
+import os
+import re
+import tomllib
+import urllib.request
+
+WANTED = ["cursor-ide", "opencode", "roocode", "vscode-copilot", "zed"]
+CONFIG_DIR = os.path.expanduser("~/.agentsview")
+CONFIG = os.path.join(CONFIG_DIR, "config.toml")
+
+
+def daemon_url() -> str | None:
+    for path in glob.glob(os.path.join(CONFIG_DIR, "daemon.*.json")):
+        with open(path) as f:
+            info = json.load(f)
+        if os.path.exists(f"/proc/{info['pid']}"):
+            return info["metadata"]["browser_url"]
+    return None
+
+
+def current() -> list[str]:
+    if not os.path.exists(CONFIG):
+        return []
+    with open(CONFIG, "rb") as f:
+        return tomllib.load(f).get("disabled_agents", [])
+
+
+def edit_config(agents: list[str]) -> None:
+    line = "disabled_agents = " + json.dumps(agents) + "\n"
+    text = open(CONFIG).read() if os.path.exists(CONFIG) else ""
+    key = re.compile(r"^disabled_agents\s*=.*\n", re.M)
+    if key.search(text):
+        text = key.sub(line, text, count=1)
+    else:
+        # Top-level keys must come before the first [table].
+        table = re.search(r"^\s*\[", text, re.M)
+        at = table.start() if table else len(text)
+        text = text[:at] + line + text[at:]
+    os.makedirs(CONFIG_DIR, exist_ok=True)
+    fd = os.open(CONFIG, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+
+
+def main() -> None:
+    have = current()
+    agents = sorted(set(have) | set(WANTED))
+    if agents == sorted(have):
+        return
+    url = daemon_url()
+    if url:
+        req = urllib.request.Request(
+            url + "/api/v1/settings",
+            data=json.dumps({"disabled_agents": agents}).encode(),
+            # The daemon refuses writes without a recognised Origin (CSRF guard).
+            headers={"Content-Type": "application/json", "Origin": url},
+            method="PUT",
+        )
+        urllib.request.urlopen(req, timeout=30).close()
+    else:
+        edit_config(agents)
+    print("agentsview disabled_agents:", ", ".join(agents))
+
+
+if __name__ == "__main__":
+    main()

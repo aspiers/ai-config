@@ -315,10 +315,12 @@ See [AGENTS.md](AGENTS.md) for the detailed delegation pattern.
   that needs attention (blocked or waiting for input first, then recently
   finished, newest first), via the `orca` CLI. Orca has no built-in shortcut
   for this
-  ([stablyai/orca#12577](https://github.com/stablyai/orca/issues/12577)), so
-  the `orca-plugins/attention-cycling` plugin binds it inside Orca. Finds
-  Orca's CLI via its Linux shim or `orca-ide` rather than bare `orca`, which
-  on Linux is the GNOME screen reader; set `ORCA_CLI` to override
+  ([stablyai/orca#12577](https://github.com/stablyai/orca/issues/12577)).
+  Inside Orca, prefer the `orca-plugins/attention-cycling` plugin, which
+  does the same in-process and much faster; this script suits hotkeys
+  outside Orca. Finds Orca's CLI via its Linux shim or `orca-ide` rather
+  than bare `orca`, which on Linux is the GNOME screen reader; set
+  `ORCA_CLI` to override
 - **`orca-extract`** - extrakto-style token picker for Orca terminals.
   Reads a terminal with `orca terminal read`, extracts tokens itself (URLs,
   paths, quoted strings, words) and shows them in a `rofi` popup over Orca:
@@ -341,22 +343,19 @@ plugins rather than stowed: Orca rejects symlinks inside plugin content, so
 point it at this checkout's real path.
 
 - **`attention-cycling`** - Binds `Alt+Shift+Up` / `Alt+Shift+Down` inside
-  Orca to `orca-cycle-attention-agent previous` / `next`. Orca's own
-  keybindings cannot run shell commands, but a plugin's worker-backed
-  commands can. To enable it, open Orca's Settings, Plugins, add this
-  plugin's directory as a development plugin path, and approve it. The
-  worker only inherits `PATH` and `HOME`, so the script must be on `PATH`
-  or in `~/bin`.
-
-  **Limitation:** Orca only consults plugin keybindings while the app
-  shell has focus, never a terminal
-  ([stablyai/orca#15642](https://github.com/stablyai/orca/issues/15642);
-  fix proposed in
-  [#15725](https://github.com/stablyai/orca/pull/15725)). Until that
-  lands, the commands are reachable via `plugins.invokeCommand` but not
-  from a terminal by keyboard. A per-application key remapper that can
-  run a command is the workaround; the author uses keyd's application
-  mapper scoped to Orca's window class.
+  Orca to jump to the previous or next agent needing attention, in the same
+  order as `orca-cycle-attention-agent`. Its worker calls Orca's host API
+  directly (`workspace.list`, `agents.list`, `terminal.focus`), taking
+  about 0.1 s a press where the script's three CLI calls took about 0.9 s.
+  Unlike the script, it can't see which pane has focus, so it steps from
+  the pane it last focused while that pane's workspace stays focused, and
+  it can't skip interrupted completions. To enable it, run
+  `orca plugin dev load <this directory>` and approve the access it
+  prints. The shortcuts fire in a focused terminal under Orca's default
+  "Orca first" terminal shortcut policy (since
+  [stablyai/orca#39348](https://github.com/stablyai/orca/pull/39348)), so
+  no key remapper is needed. Remove any remapper binding on the same keys,
+  since it would swallow them first.
 
 ### AppArmor profiles (`root-etc-stow-pkg/apparmor.d/`)
 

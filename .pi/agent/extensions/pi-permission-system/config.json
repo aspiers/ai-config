@@ -13,6 +13,7 @@
   ],
   "permission": {
     "skill": "allow",
+    "htmldoc_publish": "deny",
     "bash": {
       "*parcellite*": "deny",
       "*clipit*": "deny",

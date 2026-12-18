@@ -1,27 +1,24 @@
 ---
 name: learn
 description: >-
-  Root-causes one specific mistake the agent just made, such as not
-  committing despite instructions to, by checking it against the loaded
-  AGENTS.md, CLAUDE.md, skills, and Beads memories, delegating the
-  investigation to a separate agent where the harness supports one;
-  proposes concrete context improvements, and lets the user choose which to
-  apply and how to remediate. Use when the user invokes `/learn` or
-  `$learn`, with or without a description of the mistake, including
-  `/learn /qs`-style shorthand naming the corrective command, or when the
-  user accepts an offer to run it. Never load it unprompted: when the agent
-  admits a mistake of its own, or is about to propose changing
-  instructions, skills, or memories because of one, it offers `/learn`
-  with the questionnaire tool instead of making or recommending that
-  edit. For a broad
-  end-of-session documentation sweep, use `documentation-updates`
-  (`/reflect`) instead.
+  Investigates one agent mistake and lets the user choose how to prevent
+  and remedy it. Load only when the user invokes `/learn` or `$learn`
+  (alone, with a description or with a command like `/learn /qs`) or
+  explicitly accepts an offer to run it. An admission, correction, mention
+  or unanswered offer never starts it. Instead of proposing or making
+  instruction, skill or memory changes for its own mistake, the agent
+  offers `/learn` via the questionnaire after safe independent work.
+  Unattended, hold steps that could compound the mistake and defer the
+  offer until the user returns. For a broad review, use
+  `documentation-updates` (`/reflect`).
 ---
 
 # Learn from a mistake
 
-The user invoked `/learn` or accepted an offer to run it. That authorizes
-an investigation, not a fix or a risky retry.
+Check that the user invoked this skill or accepted an offer for this
+mistake. A handoff carries that consent for the same investigation only.
+Without it, don't investigate under `/learn` or dispatch a delegate.
+Consent covers the investigation, not a fix or a risky retry.
 
 ## What can continue
 
@@ -135,7 +132,8 @@ its brief must carry:
 
 - both summaries, which a delegate in a visible pane uses to open its step 4
   questions;
-- the mistake as confirmed in step 1, in the user's words where possible;
+- the user's invocation or acceptance and the mistake from step 1, in
+  the user's words where possible;
 - the transcript facts that matter: what was asked, what you did and when,
   and the decisions or commands involved;
 - the instruction sources in play: absolute `AGENTS.md` / `CLAUDE.md` paths,

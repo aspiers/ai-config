@@ -2,10 +2,10 @@
 name: documentation-updates
 description: >-
   Capture durable project or workflow knowledge discovered during work.
-  Use when a mistake, hidden constraint, repeated question, or changed
-  behavior reveals a documentation gap. To root-cause one specific mistake
-  the agent just made and let the user pick fixes, use `learn` (`/learn`)
-  instead.
+  Use for `/reflect` or when a hidden constraint, repeated question or
+  changed behavior reveals a documentation gap. For the agent's own
+  mistake, offer `/learn` instead of changing guidance. Load it only if
+  the user invokes it or explicitly accepts the offer.
 ---
 
 # Documentation Updates

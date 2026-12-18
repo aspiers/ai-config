@@ -1,0 +1,19 @@
+[Unit]
+Description=LM Studio headless daemon (llmster) and local API server
+Documentation=https://lmstudio.ai/docs/developer
+# agentsview's semantic search embeds through this server on localhost:1234.
+# With it down, every failed index build rescans the whole archive
+# (kenn-io/agentsview#4125).
+
+[Service]
+# lms forks llmster and returns; both commands are no-ops when already up.
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=%h/.lmstudio/bin/lms daemon up
+ExecStart=%h/.lmstudio/bin/lms server start
+# bin/lm-studio also runs "lms daemon down" before starting the GUI, which
+# refuses to run beside llmster; the GUI then hosts the server itself.
+ExecStop=%h/.lmstudio/bin/lms daemon down
+
+[Install]
+WantedBy=default.target

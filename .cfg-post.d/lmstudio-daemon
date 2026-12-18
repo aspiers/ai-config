@@ -1,0 +1,6 @@
+#!/bin/bash
+# Start LM Studio's headless server at login. Skipped where LM Studio's
+# CLI isn't installed, since the unit can't run there.
+[ -x ~/.lmstudio/bin/lms ] || exit 0
+systemctl --user daemon-reload
+systemctl --user enable --now lmstudio-daemon.service

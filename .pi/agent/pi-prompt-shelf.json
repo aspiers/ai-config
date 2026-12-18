@@ -1,0 +1,20 @@
+{
+  "keys": {
+    "shelve": ["alt+s"],
+    "clear": ["alt+x"],
+    "restore1": ["ctrl+alt+1", "alt+1"],
+    "restore2": ["ctrl+alt+2", "alt+2"],
+    "restore3": ["ctrl+alt+3", "alt+3"],
+    "restore4": ["ctrl+alt+4", "alt+4"],
+    "restore5": ["ctrl+alt+5", "alt+5"],
+    "restore6": ["ctrl+alt+6", "alt+6"],
+    "restore7": ["ctrl+alt+7", "alt+7"],
+    "restore8": ["ctrl+alt+8", "alt+8"],
+    "restore9": ["ctrl+alt+9", "alt+9"],
+    "pickerUp": ["up"],
+    "pickerDown": ["down"],
+    "pickerRestore": ["enter"],
+    "pickerDelete": ["d", "delete"],
+    "pickerClose": ["escape"]
+  }
+}

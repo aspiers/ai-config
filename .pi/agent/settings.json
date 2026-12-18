@@ -15,7 +15,7 @@
     },
     "npm:pi-mermaid",
     "npm:pi-web-access",
-    "npm:pi-prompt-shelf",
+    "git:github.com/aspiers/pi-prompt-shelf@configurable-keys",
     "npm:@latentminds/pi-quotas",
     "npm:@aliou/pi-processes",
     "npm:@zenobius/pi-worktrees",

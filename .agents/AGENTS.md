@@ -57,9 +57,9 @@
   `ab-12 (Login fails on Safari)`.
 - The user reads only each turn's final message. Put every answer,
   finding and deliverable there; never refer back to "above".
-- Open any Markdown or image you make or change for the user to read or
-  review, such as a report, spec, draft or proposed edit, in the same turn
-  and before asking about it, as `orca-cli-local` (inside Orca) or
+- Open any Markdown, HTML or image you make or change for the user to
+  read or review, such as a report, spec, draft or proposed edit, in the
+  same turn, before asking about it, as `orca-cli-local` (inside Orca) or
   `open-in-user-browser` describes; committing or summarising it doesn't
   count.
 - Answer every question the user asked, mid-turn ones and objections

@@ -18,7 +18,8 @@ change branches while generating the report.
 ## Gather the evidence
 
 0. Check for a pre-existing report in `tmp/upstreaming-status.json`.  If it
-   exists, use the `open-in-user-browser` to immediately open it so that the
+   exists, immediately open the earlier `tmp/upstreaming-status.html` as the
+   end of "Build and open the additional HTML report" describes, so that the
    user can refresh their memory on the previous status while the following
    steps prepare an updated report ready to reload.
 1. Identify the canonical upstream remote and its default integration branch.
@@ -185,10 +186,20 @@ outside the repository for these files. Check that `tmp/` is ignored by Git
 that the generated files will show as untracked rather than committing them
 or moving them elsewhere.
 
-Then load and follow [`open-in-user-browser`](../open-in-user-browser/SKILL.md),
-the `/open` workflow, with the generated HTML file as its target. In chat,
-return the compact terminal table and state that the richer browser report
-opened, including its path. If browser opening fails, report that failure and
+Then open the generated HTML file for the user in the same turn:
+
+- Inside Orca (`ORCA_TERMINAL_HANDLE` is set), open it in Orca's built-in
+  browser beside your terminal, as
+  [`orca-cli-local`](../orca-cli-local/SKILL.md) "Showing a page, HTML file
+  or screenshot to the user" describes, even when that skill was loaded
+  before a compaction. Not the user's regular browser: they read your reply
+  in Orca.
+- Otherwise load and follow
+  [`open-in-user-browser`](../open-in-user-browser/SKILL.md), the `/open`
+  workflow, with the file as its target.
+
+In chat, return the compact terminal table and say where the richer report
+opened, including its path. If opening it fails, report that failure and
 still return the terminal table.
 
 Exclude mixdown and runtime-only branches from the progress rows by default.

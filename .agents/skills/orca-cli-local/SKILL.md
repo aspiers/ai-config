@@ -447,7 +447,8 @@ leaves the notes pointing at the old path.
 
 A diff is never a page to render; see "Offer Orca's diff view for review".
 `file open` opens an editor tab, which shows HTML as source. Open a rendered
-page, such as an HTML report, in Orca's built-in browser:
+page, such as an HTML report, in Orca's built-in browser, not an
+Artifact, unless the user wants a shareable link:
 
 ```sh
 orca-ide tab create --split right --url "file://$(realpath <file>)" --json

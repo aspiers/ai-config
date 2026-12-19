@@ -291,6 +291,11 @@ All substantive project work must be represented by a bead. Do not perform
 untracked work merely because it is small, related to the active task, or a
 tangent discovered along the way.
 
+Investigation is work too, including checks run only to answer a question
+the user asked. Before the first check, claim the bead it belongs to, or
+create a `spike` bead for it linked with `discovered-from` to the bead it
+came up under. Otherwise its findings have nowhere to go.
+
 When a distinct work item emerges during another task:
 
 1. Create a new bead before pursuing it.
@@ -544,6 +549,10 @@ Use comments for:
 - blockers and unblock events
 - test or review results
 - changes in approach or scope
+
+Record each finding on its bead in the same step as the check that produced
+it, before reporting it to the user. A finding that exists only in a chat
+reply is lost to whoever resumes the work.
 
 Keep every active bead regularly updated. Post a comment at meaningful
 checkpoints rather than waiting until the task is complete. At minimum,

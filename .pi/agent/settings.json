@@ -56,7 +56,8 @@
     {
       "source": "npm:pi-htmldoc@0.1.6",
       "skills": []
-    }
+    },
+    "npm:@moonqianqiu/pi-compact-tools@0.7.12"
   ],
   "hideThinkingBlock": false,
   "powerline": {

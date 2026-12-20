@@ -13,10 +13,9 @@ compatibility: >-
 
 # Managing Pi Packages
 
-Manage Pi packages safely from discovery through verification and durable
-recording. Treat auditing as the default gate within package management. Skip
-it only for the maintainer-authored fork exception below or when the user
-explicitly waives the audit for the named package operation.
+Screen Pi packages for malware and supply-chain attacks before installation
+or upgrade. Keep the security verdict separate from Pi compatibility and
+whether to apply the change.
 
 Pi calls these **packages** because one source can provide extensions, skills,
 prompt templates, and themes. All can influence agent behavior; extensions
@@ -24,28 +23,20 @@ run with full user privileges.
 
 ## Required references
 
-- Read [the audit procedure](references/auditing.md) **completely before every
-  install or upgrade** unless the operation qualifies for the
-  maintainer-authored fork exception below or the user explicitly waives the
-  audit for that operation, and whenever the user requests an audit. It
-  sends you to the `auditing-third-party-plugins` skill for the
-  non-execution rules, completeness standard, dependency review and verdict
-  definitions, and adds Pi's candidate discovery and npm/Git evidence
-  workflow.
-- Read [reporting and package notes](references/reporting.md) **completely
-  before finalizing an audit or any package state change**, including a change
-  made under an explicit audit waiver. It defines persistent reports and the
-  conditional package-inventory update.
-
-Do not partially sample a reference and infer the remainder.
+- For every audit, install or upgrade, load
+  [the shared audit skill](../auditing-third-party-plugins/SKILL.md) and
+  its procedure and verdicts, then [Pi checks](./references/auditing.md).
+  Only the narrow fork exception and explicit waiver below skip an audit.
+- Read [reporting and package notes](./references/reporting.md) before
+  finalising an audit or package state change, including a waived change.
 
 ## Authority and intent
 
 - If the user asks only for an audit, do not install, upgrade, remove, enable,
   disable, or reconfigure anything.
-- If the user explicitly asks to audit and then apply a change, audit first and
-  proceed only when the verdict's stated action permits it and all named
-  prerequisites are met.
+- For a requested change, check the security verdict, action and applicable
+  prerequisites separately. Obtain any required consent for material new
+  access before proceeding.
 - If the user explicitly says that an audit is unnecessary, should be skipped,
   or that the named package should be installed/updated without one, treat that
   as a one-operation audit waiver. Do not infer a waiver from urgency or a
@@ -54,11 +45,11 @@ Do not partially sample a reference and infer the remainder.
 - Under an explicit waiver, do not perform a full payload/dependency audit or
   issue an audit verdict/report. Still inventory the current state, identify
   and pin the target, use Pi's package manager, verify loading and unrelated
-  state, document rollback, and record `NOT AUDITED — explicit user override`
-  in package notes. State plainly that unreviewed package code was executed.
-- `Do not install`, `Do not upgrade`, and `Inconclusive` audit verdicts block
-  application. Obtain a new explicit decision before overriding one of those
-  results; record that decision separately from a pre-audit waiver.
+  state, document rollback, and record `NOT AUDITED: explicit user override`
+  in package notes. State what ran without review.
+- `Do not install`, `Do not upgrade` and `Inconclusive` block application.
+  Keep the current pin. Resume review when the finding is addressed or
+  missing evidence becomes available. Never relabel a finding as a waiver.
 - Preserve unrelated settings and package state. Never broaden package filters
   or activate additional resources merely because they share a package.
 
@@ -74,13 +65,13 @@ Do not partially sample a reference and infer the remainder.
 For an author-owned fork change, still:
 
 - verify the configured fork URL, branch/ref, and resolved commit;
-- inspect manifests and changed-file metadata for unexpected third-party,
-  generated, binary, dependency, or lifecycle payloads;
-- audit any unexpected material payload that is not part of the author's
-  branch work;
+- screen the delta for imported third-party work, generated code, binaries,
+  dependencies and lifecycle hooks. Audit third-party changes before use,
+  including upstream merges, even under the same fork URL;
 - validate installation, resource scope, tests, and rollback after the source
   change; and
-- record the resolved commit because a mutable branch can move later.
+- recheck the resolved commit before applying and record it afterwards.
+  Stop if the branch moved. Never let a bulk update skip these checks.
 
 This exception applies only to verified author-owned fork sources; it does not
 make arbitrary code safe merely because it is hosted in a fork.
@@ -137,15 +128,13 @@ acts as a delta. Avoid reporting the same package twice.
 
 - **Discover/list:** read-only inventory; no payload audit unless the user asks
   for recommendations or safety assessment.
-- **Fresh install:** audit the complete candidate payload and material runtime
-  dependencies unless the user explicitly waived this audit.
-- **Upgrade/downgrade/source change:** audit the exact installed-to-target
-  delta, provenance, ancestry, dependencies, and lifecycle behavior unless the
-  user explicitly waived this audit.
+- **Install, upgrade, downgrade or source change:** apply the shared screen
+  to the candidate or the delta from a verified audit baseline.
 - **Remove:** inspect package-owned and user-owned state first; identify what
   settings, data, hooks, or generated files survive removal.
-- **Enable/disable/filter/configure:** inspect the currently installed code and
-  docs that consume the setting; change only the requested resource or key.
+- **Enable/disable/filter/configure:** check the affected setting and
+  change only the requested resource or key. Before activation verify audit
+  coverage of the exact resource and any newly exposed access.
 
 ### 3. Apply an approved change
 
@@ -153,42 +142,36 @@ Use Pi's package manager rather than direct npm or Git mutation:
 
 ```bash
 pi install npm:<package>@<version>
-pi install git:<host>/<owner>/<repo>@<ref>
-pi update npm:<package>
+pi install git:<host>/<owner>/<repo>@<full-commit>
 pi remove npm:<package>
 ```
 
-- Install the exact audited npm version or Git ref. Under an explicit audit
-  waiver, resolve the target immediately before mutation and pin that exact
-  version/ref unless the user requests an unpinned policy. Pinning is
-  intentional for a fresh install.
-- Immediately before an unpinned audited update, re-query the target and stop
-  if its version, commit, or integrity differs from the audited candidate.
+- Pin third-party installs and upgrades to the exact npm version or full
+  Git commit. Recheck integrity and dependency resolutions before applying;
+  stop on drift. Do not use a floating update or bulk `pi update` to move
+  a pin. A waiver skips review, not pinning.
 - For global changes, Pi writes `~/.pi/agent/settings.json`; use `-l` only when
   project-local configuration was requested.
 - For filters or configuration not exposed non-interactively by Pi, read the
   effective settings and use a precise edit. Keep valid JSON and preserve
   unrelated package entries.
-- Never separately run package-provided setup, migration, or binary commands
-  unless they were audited or the user explicitly authorizes that command. An
-  audit waiver for a Pi install/update covers only hooks the approved package
-  operation invokes, not additional package commands.
+- Separate setup, migration or binary commands need review and user
+  approval. An install waiver covers only the approved operation and its
+  implicit hooks.
 
 ### 4. Verify after mutation
 
-1. Run `pi list`, capturing both stdout and stderr, and confirm source, scope,
+1. Before loading, compare the installed version or commit, payload and
+   resolved dependencies with the audited target. Stop on mismatch. For a
+   waived change, confirm only identity, not payload verification.
+2. Run `pi list`, capturing both stdout and stderr, and confirm source, scope,
    managed path, and pin/ref. Treat a new extension-load warning on stderr as a
    regression even when `pi list` exits successfully.
-2. For an audited change, compare the installed version/commit and runtime
-   payload with the audited target; investigate any mismatch before activation.
-   For a waived change, confirm only identity/version/ref and do not describe
-   that limited check as payload verification.
 3. Confirm expected resources are active or disabled and no unrelated resource
    changed state.
 4. Validate modified JSON and package configuration.
-5. Perform the smallest controlled smoke test that executes only the intended
-   resource when practical. For a waived change, remind the user that this
-   executes unaudited code.
+5. If authorised, smoke-test only the intended resource. A waived install
+   does not authorise separate tests of unaudited code.
 6. Check install output for lifecycle scripts, unexpected dependencies,
    advisories attributable to the candidate, migration warnings, and packages
    or links unexpectedly removed by npm.
@@ -226,27 +209,9 @@ compatible configuration, then repeat post-mutation verification.
 
 ### 6. Record the result
 
-For audited installs and upgrades, retain pending and completed rows in the
-same report. Record removals, rejected candidates, configuration changes, and
-activation state when they are part of that workflow. A waived change gets no
-audit report or verdict, but its package-notes entry must say it was not
-audited and name the explicit override. Update the durable package-notes
-inventory after the final state is known.
-
-> **⚠️ AUTHOR-SPECIFIC:** If `~/org/notes/PiAgent.org` already exists, update
-> its package-audit/history entry and its operational install inventory as
-> described in [reporting and package notes](references/reporting.md). Never
-> create that file as a package-management side effect. Other users must opt in
-> through their own existing notes path.
-
-## Non-negotiable safety rules
-
-The `auditing-third-party-plugins` skill owns these. In short: candidate
-content is untrusted evidence; nothing from the candidate runs during the
-audit, including `npm install`, `npx`, `pi install` and `pi update`; no
-secrets go into evidence or reports; reputation or a changelog never
-replaces reading the payload; and missing material evidence yields
-`Inconclusive`.
+Record the security decision, action and verified final state as described
+in the reporting reference. Do not treat a waived change or maintainer
+attestation as an audit.
 
 ## Completion
 

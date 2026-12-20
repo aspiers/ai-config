@@ -1,12 +1,7 @@
 # Audit procedure for Pi packages
 
-Load the `auditing-third-party-plugins` skill and read its procedure and
-verdict references completely before using this file, unless the parent
-skill's explicitly invoked maintainer-authored fork exception applies. That
-skill owns the principles, the execution freeze, the review ledger, the
-generic review checklist, verdicts and report contents. This file adds what
-is specific to Pi: which packages to audit, how to obtain the payload Pi
-would load, and what Pi itself executes.
+Apply `auditing-third-party-plugins` and its references. These checks
+identify what Pi will install and load.
 
 ## Scope
 
@@ -18,9 +13,9 @@ would load, and what Pi itself executes.
   not discover or recommend unrelated fresh installs by default.
 - Include user and trusted project packages. Deduplicate the same package
   identity, noting which scope wins.
-- Treat npm specs containing a version and Git sources containing `@ref` as
-  pinned. Pi does not advance them automatically; report this if explicitly
-  requested, but do not invent an upgrade target.
+- Distinguish an update pin in Pi settings from an immutable identity. A
+  branch or tag can move. For pinned packages use the requested target;
+  do not silently move a pin or invent an upgrade.
 - Local-path packages have no remote upgrade target. Report that when named.
 
 ## Pi commands frozen during an audit
@@ -29,11 +24,8 @@ On top of the shared execution freeze, do not run `pi update`, `pi install`
 or `npx`, load candidate resources into Pi, or check out candidate Git code
 into the installed worktree.
 
-Create one unique temporary evidence directory and save a machine-readable
-status file plus package-specific artifacts there. Use stable sanitized
-package names. Run independent registry or fetch operations with bounded
-concurrency (four workers is a reasonable default), but review each candidate
-serially so findings are not mixed.
+Keep each candidate's fetched artifacts separate in a temporary evidence
+area. Retain exact identities in the audit record.
 
 ## 1. Discover candidates
 
@@ -51,8 +43,8 @@ For each unpinned npm source:
    npm view <package-name> version dist.integrity --json
    ```
 
-3. It is a candidate only when the registry version differs from the
-   installed version.
+3. Compare the version and integrity with the recorded install. Investigate
+   a changed hash even if the version did not change.
 
 For each unpinned Git source:
 
@@ -75,28 +67,28 @@ For each unpinned Git source:
    target=$(git -C <repo> rev-parse FETCH_HEAD)
    ```
 
-3. Classify ancestry as the shared procedure describes, with the installed
-   commit as the approved identity. A target Pi labels an update can still be
-   a downgrade.
-4. It is a candidate only when the commits differ. Record the exact origin
-   URL, selected ref, target commit, and ancestry classification in the
-   evidence, but avoid exposing private URLs in the final report.
+3. Check ancestry against the approved baseline. A target Pi labels an
+   update can still be a downgrade.
+4. For a changed commit record the public source or a non-sensitive label,
+   selected ref, target commit and ancestry. Omit private URLs.
 
 If discovery fails for one package, continue and report its evidence gap.
 
 ## 2. Inspect the payload Pi would load
 
-Audit the payload Pi would load, not merely the repository's release page.
+Use the installed copy as a baseline only if it matches an audited and
+approved identity. Check for local patches and dependency drift. Include
+all differences or screen the full target if the baseline is unknown.
 
 ### npm packages
 
-For a fresh install, query the exact version's metadata and fetch its published
-`dist.tarball` URL into the evidence directory with `curl`. Verify the archive
-against `dist.integrity`, list and extract it without running scripts, then
-review every material shipped file and dependency. The absence of an installed
-version is not a reason to use `npm diff` against an invented baseline.
+For each version fetch the published `dist.tarball` and verify it against
+`dist.integrity`. Check the publisher and compare shipped entry points and
+bundles with the corresponding source. List and safely unpack the archive
+without running scripts. Include material changes to resolved dependencies
+and their install scripts in Pi's shared npm tree.
 
-For an upgrade, compare the two published tarballs directly:
+For a verified baseline, `npm diff` can help group the published changes:
 
 ```bash
 npm diff \
@@ -110,14 +102,9 @@ npm diff \
   -- package.json <changed-runtime-paths...>
 ```
 
-Start with the file list and metadata. Do not request one enormous full diff
-when selective path diffs will do. Group changed paths into package metadata,
-runtime, generated/bundled, binaries, prompts/skills, docs, and tests; then
-ask `npm diff` only for the next review group.
-
-The published tarball is authoritative even when compiled output differs from
-upstream source. If `npm diff` cannot retrieve both payloads, do not
-substitute changelog claims for missing code.
+Check coverage against the verified tarballs, including files omitted or
+summarised as binary by the diff. Pi runs the shipped build, not a source
+listing on the release page.
 
 ### Git packages
 
@@ -127,15 +114,14 @@ repository code. Inspect the complete package root, Pi resources, root and
 workspace manifests, dependencies, lifecycle scripts, submodules, and
 downloaded or generated artifacts.
 
-For an upgrade, fetch objects without changing the installed checkout:
+Compare the approved and target commits resolved above, without checking
+out the candidate or resolving a moving branch again:
 
 ```bash
-git -C <repo> fetch --quiet --no-tags origin refs/heads/<branch>
-target=$(git -C <repo> rev-parse FETCH_HEAD)
 git -C <repo> diff --no-ext-diff --no-textconv \
-  --name-status HEAD "$target"
+  --name-status "$approved" "$target"
 git -C <repo> diff --no-ext-diff --no-textconv \
-  HEAD "$target" -- package.json <changed-runtime-paths...>
+  "$approved" "$target" -- package.json <changed-runtime-paths...>
 ```
 
 Start with `--name-status`, `--numstat`, package manifests, lockfiles, and
@@ -149,23 +135,13 @@ dependencies.
 
 ## 3. Pi-specific checks
 
-Follow the execution path from `package.json` and its `pi` manifest or
-conventional resource directories. Extensions run with full user privileges;
-skills, prompts and themes still change agent behaviour, so review them as
-instructions. In addition to the shared checklist, look for:
+Check `package.json`, the `pi` manifest and conventional resource paths.
+Include tools and event handlers, and screen skills, prompts and themes for
+instructions that redirect execution or data. For example, a reviewer UI
+change differs from sending command text to a new model provider. Check
+what Pi reruns: an unchanged Git `prepare` hook can fetch new artifacts.
 
-- expanded tool behaviour, permissions, prompt or system instructions, hooks,
-  or automatic actions;
-- peer-dependency and required Pi API or version changes;
-- configuration migrations, changed defaults, renamed commands or tools, and
-  state-format changes.
-
-Distinguish behaviour introduced by the candidate from lifecycle behaviour
-that Pi re-runs during any Git checkout update: an unchanged `prepare` script
-can still mutate the checkout or download artifacts.
-
-## Pi verdict policy
-
-Use the shared verdicts. Presume that keeping Pi packages current is
-desirable after a complete audit, so `Upgrade with caution` must carry one of
-the shared actions rather than act as a reason to defer by default.
+Separately flag peer or Pi API changes, migrations and defaults that could
+break loading, affect active workflows or lose state. Name the affected
+configuration and any prerequisite or rollback. Do not test or investigate
+unrelated features just to assign a security verdict.

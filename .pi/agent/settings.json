@@ -17,7 +17,7 @@
     "npm:pi-web-access@0.44.0",
     "git:github.com/aspiers/pi-prompt-shelf@configurable-keys",
     "npm:@latentminds/pi-quotas@0.5.0",
-    "npm:@aliou/pi-processes@0.13.2",
+    "npm:@aliou/pi-processes@0.14.0",
     "npm:@zenobius/pi-worktrees@0.5.1",
     {
       "source": "https://github.com/aspiers/pi-status@working",
